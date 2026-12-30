@@ -1760,7 +1760,7 @@ function renderY(){if(P3.ok&&p3Init()){p3Show(true);return renderY3()}const y=Y;
 }
 function hudY(){const y=Y,G2=y.list&&y.list[y.gi];if(MENU_PH.includes(y.ph)||y.ph==='final'||!G2){$('#time').textContent='パーティ広場';$('#lv').textContent=y.ph==='final'?`🪙 ${y.coins[PME]}`:'';$('#stat').textContent='';$('#actBtn').hidden=true;return}
   $('#time').textContent=`${y.gi+1}/${y.list.length} ${G2.name}`;$('#lv').textContent=`🪙 ${y.coins[PME]}`;$('#stat').textContent='';
-  const b=$('#actBtn');const show=y.ph==='play'&&y.g&&!!G2.btn;b.hidden=!show;if(show){b.textContent=G2.btn;b.style.fontSize=G2.btn.length>4?'13px':'16px';const me=y.g.bs?y.g.bs[PME]:null;b.disabled=!me?false:G2.id==='bar'?(me.jt>0||me.out||me.fallT>0):(me.dashCd>0||me.stun>0)}}
+  const b=$('#actBtn');const show=y.ph==='play'&&y.g&&!!G2.btn&&(G2.btn!=='ダッシュ'||matchMedia('(pointer:coarse)').matches);b.hidden=!show;if(show){b.textContent=G2.btn;b.style.fontSize=G2.btn.length>4?'13px':'16px';const me=y.g.bs?y.g.bs[PME]:null;b.disabled=!me?false:G2.id==='bar'?(me.jt>0||me.out||me.fallT>0):(me.dashCd>0||me.stun>0)}}
 function endY(){const y=Y;y.over=true;$('#actBtn').hidden=true;
   const order=[0,1,2,3].sort((a,b)=>y.coins[b]-y.coins[a]);const w=order[0];
   $('#rEyebrow').textContent='パーティ結果';$('#rCause').textContent=w===PME?'優勝！':`優勝は${PYS[w].name}（あなたは${order.indexOf(PME)+1}位）`;
@@ -1994,7 +1994,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
     const pul=1+Math.sin(y.pt*6)*.04;ctx.save();ctx.translate(VW/2,338);ctx.scale(pul,pul);rr(-110,-20,220,40,20,'#ffd23f');rr(-110,-20,220,16,12,'rgba(255,255,255,.35)');popText(tapLbl('タップでスタート'),0,1,17,'#ffffff','#c06000');ctx.restore()}
   if(y.ph==='count'){const n=3-Math.floor(y.pt),k=y.pt%1,col=['#e2493b','#ffd23f','#2fbf71'][3-n]||'#fff';ctx.save();ctx.translate(VW/2,VH/2);const sc=k<.15?.6+k/.15*.8:1.4-((k-.15)/.85)*.3;ctx.scale(sc,sc);popText(String(n),0,0,110,col,'#ffffff');ctx.restore()}
   if(y.ph==='play'&&y.pt<.7){const k=y.pt/.7;ctx.save();ctx.translate(VW/2,VH/2);ctx.rotate(-.08);ctx.scale(1.3-k*.3,1.3-k*.3);ctx.globalAlpha=Math.min(1,(1-k)*3);popText('スタート！',0,0,64,'#ffd23f','#c02a20');ctx.restore();ctx.globalAlpha=1}
-  if(y.ph==='stop'){const k=Math.min(1,y.pt*4);ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(.6+k*.4,.6+k*.4);popText('そこまで！',0,0,62,'#ffffff','#2a3a7a');ctx.restore()}
+  if(y.ph==='stop'){const k=Math.min(1,y.pt*4);ctx.save();ctx.fillStyle=`rgba(14,20,42,${.5*k})`;ctx.fillRect(-3000,-3000,8000,8000);ctx.translate(VW/2,VH/2);ctx.scale(.6+k*.4,.6+k*.4);popText('そこまで！',0,0,62,'#ffffff','#2a3a7a');ctx.restore()}
   if(y.ph==='res'){const gc=GCOL[G2.id]||'#e2493b';rr(36,60,408,280,22,'rgba(255,255,255,.95)');popBanner(`${G2.name} 結果`,VW/2,52,320,56,gc);
     const MED=['#ffc93c','#c9d1da','#d9925a','#9aa3ad'];
     y.rank.forEach((p,k)=>{const yy=110+k*54,P=PYS[p],sl=Math.min(1,Math.max(0,(y.pt-k*.08)*4));ctx.save();ctx.translate((1-sl)*80,0);ctx.globalAlpha=sl;
@@ -2104,6 +2104,7 @@ function pyWhy(g){if(!g||g.rhy)return;const now=performance.now()/1000;
 function pyWhyLine(g,i,k){const st=g&&g.st;if(!st)return'';const N=j=>j===PME?'あなた':PYS[j].name;
   if(g.id==='coin')return `コイン${g.bs[i].score}枚（拾った${st.got[i]}・落とした${st.lost[i]}）`;
   if(g.id==='grab')return `コイン${g.coins[i]}枚（うばった${st.stole[i]}・うばわれた${st.stolen[i]}）`;
+  if(g.id==='stop10'&&g.stop&&g.stop[i]!=null){const v=g.stop[i];return v>=16?'押さなかった':`${v.toFixed(2)}秒（10秒との差 ${Math.abs(v-10).toFixed(2)}）`}
   if(g.bs&&WHY_CAUSE[g.id]!==undefined||g.bs&&st.ord>0){if(!st.out[i])return k===0?'最後まで残った！':'最後まで残った';const by=st.by[i];
     return `${st.out[i]}番目に脱落：`+(by>=0&&WHY_PUSH[g.id]?`${N(by)}${WHY_PUSH[g.id]}`:(WHY_CAUSE[g.id]||'脱落'))}
   return''}
@@ -3366,7 +3367,7 @@ function rkWc(g){return g.teams.filter(t=>t===g.teamWin).length||2}
 function rkAw(y,k){const g=y.g;if(g&&g.teamGame&&g.teams){const wc=rkWc(g);return k<wc?(wc===1?12:7):2}return PY_AWARD[k]}
 function rkLab(y,k){const g=y.g;if(g&&g.teamGame&&g.teams){const wc=rkWc(g);return k<wc?1:wc+1}return k+1}
 /* ルール画面にチーム分けを表示・結果にチームの勝ち */
-const _tmR3=renderY3;renderY3=function(){const r=_tmR3();try{const y=Y;const G=y&&y.list&&y.list[y.gi];if(y&&G&&G.team&&y.teams&&(y.ph==='rules'||y.ph==='count')){ctx.setTransform(DPR,0,0,DPR,0,0);const w=Math.min(W*.9,460),x0=W/2-w/2,yy=H-(y.ph==='rules'?150:110);
+const _tmR3=renderY3;renderY3=function(){const r=_tmR3();try{const y=Y;const G=y&&y.list&&y.list[y.gi];if(y&&G&&G.team&&y.teams&&(y.ph==='rules'||y.ph==='count')){ctx.setTransform(DPR,0,0,DPR,0,0);const w=Math.min(W*.9,460),x0=W/2-w/2,yy=y.ph==='rules'?Math.max(92,H*.15):H-110;
     rr(x0,yy-26,w,52,26,'rgba(20,24,40,.82)');const TN=G.tnames||TNAME;for(const tm of[0,1]){const mem=[0,1,2,3].filter(i=>y.teams[i]===tm).map(i=>i===PME?'あなた':PYS[i].name).join('＋');vt(`${TN[tm]}：${mem}`,W/2+(tm?w/4:-w/4),yy,15,TCOL[tm])}
     vt(G.t13?'1対3':'チーム戦（2対2）',W/2,yy-36,13,'#fff')}
   if(y&&y.ph==='res'&&y.g&&y.g.teamGame&&y.g.teamWin!=null){const{s,ox,oy}=y.view;ctx.setTransform(DPR,0,0,DPR,0,0);popText((()=>{const G2=y.list[y.gi],TN=(G2&&G2.tnames)||TNAME,wc=rkWc(y.g);return `${TN[y.g.teamWin]}${G2&&G2.tnames?'':'チーム'}の勝ち！ ${wc===1?'+12':wc+'人とも +7'}`})(),ox+VW/2*s,oy+306*s,Math.max(13,15*s),TCOL[y.g.teamWin],'#ffffff')}}catch(e){}return r};
@@ -3864,7 +3865,7 @@ TM3.bash={team:1,build(s){const pl=p3Mesh(new THREE.CylinderGeometry(15,15.4,1.2
 
 /* ---------- オンライン最大4人プレイ（PeerJS / テスト用BroadcastChannel） ---------- */
 const NET={on:false,role:null,peer:null,conn:null,fast:null,sq:0,lastQ:-1,sb:[],gap:.033,delay:.08,jit:0,code:'',st:'idle',err:'',gs:[],myId:'',hum:[],hostCh:-1,rq:[],sfx:[],sfxOn:false,sendT:0,lastPh:null,tg:null,tgAt:0,inT:0,prevK:{},lastIn:'',bc:null,lastSnap:0,verBad:0,selPend:null,myReady:false,warnOn:0};
-const NET_PRE='himatsubushi-party-v1-';const NET_VER='p33';const NET_MAX=4;
+const NET_PRE='himatsubushi-party-v1-';const NET_VER='p34';const NET_MAX=4;
 const NET_ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 MENU_PH.push('net');
 function netRand(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -4036,6 +4037,67 @@ function netPanel(){const y=Y,el=$('#pmenu'),eye=$('#pmEye'),ti=$('#pmTitle'),bd
   if(NET.err)mk('p','pm-err',NET.err);
   const row=mk('div','pm-row');btn('pm-sub','もどる',()=>{netClose();y.ph='menu';pmShow()},row)}
 for(const G of[PY_PONG,PY_MOCHI,PY_KARATE,PY_RHYTHM])if(G&&G.cueSound&&!G._cueV){const f=G.cueSound;G.cueSound=function(){R_MUSV=1.7;try{return f.apply(this,arguments)}finally{R_MUSV=1}};G._cueV=1}
+/* ---------- ぬけ床（乗ったところから床が抜ける。最後まで残った人の勝ち） ---------- */
+const HX={cx:240,cy:190,R:150,sp:27,tr:13.5};
+const HX_TILES=(()=>{const a=[];const sp=HX.sp,h=sp*Math.sqrt(3)/2;for(let r=-7;r<=7;r++)for(let q=-7;q<=7;q++){const x=HX.cx+(q+r/2)*sp,y=HX.cy+r*h;if(Math.hypot(x-HX.cx,y-HX.cy)<=HX.R-8)a.push([x,y])}return a})();
+const PY_HEX={id:'hex',name:'ぬけ床',btn:'ダッシュ',rule:'乗った床は少しすると抜け落ちる！ 止まっていると足元がなくなるので、まだ残っている床を渡り歩け。押し合いもOK。最後まで残った人の勝ち。',ctrl:'移動：ドラッグ / 矢印・WASD　ダッシュ：ボタン / スペース',
+ make(){const g={id:'hex',t:0,dur:60,bs:[],tiles:HX_TILES.map(([x,y])=>({x,y,k:0,gone:0})),order:[],done:false,endT:0};
+   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy],i)=>{const b=mkBody(i,HX.cx+sx*80,HX.cy+sy*70);b.r=13;g.bs.push(b)});return g},
+ tileAt(g,x,y){let best=null,bd=HX.tr+3;for(const t of g.tiles){if(t.gone)continue;const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;best=t}}return best},
+ ai(g,b,dt){const P=CPU(b.i);b.thinkT-=dt;
+   if(b.thinkT<=0||!b.tgt||b.tgt.gone||b.tgt.k>0){b.thinkT=P==='clumsy'?rand(.4,.9):rand(.15,.35);let best=null,bs=-1e9;
+     for(const t of g.tiles){if(t.gone||t.k>0)continue;const d=Math.hypot(t.x-b.x,t.y-b.y);if(d<HX.sp*.8)continue;let nb=0;for(const u of g.tiles)if(!u.gone&&u.k===0&&Math.hypot(u.x-t.x,u.y-t.y)<HX.sp*1.6)nb++;
+       let sc=nb*(P==='careful'?14:8)-d*(P==='greedy'?.8:.5)-Math.hypot(t.x-HX.cx,t.y-HX.cy)*.15+rand(0,P==='clumsy'?60:12);
+       for(const o of g.bs)if(o!==b&&!o.out&&Math.hypot(o.x-t.x,o.y-t.y)<30)sc-=P==='careful'?40:10;if(sc>bs){bs=sc;best=t}}b.tgt=best}
+   if(P==='greedy'&&b.dashCd<=0){const o=g.bs.find(o=>o!==b&&!o.out&&o.fallT<=0&&Math.hypot(o.x-b.x,o.y-b.y)<55);if(o&&Math.random()<dt*2.5){const[ax,ay]=pyNorm(o.x-b.x,o.y-b.y);b.fx=ax;b.fy=ay;pyDash(b);return[ax,ay]}}
+   if(!b.tgt)return[0,0];return pyNorm(b.tgt.x-b.x,b.tgt.y-b.y)},
+ update(g,dt,inp){g.t+=dt;
+   if(g.done){g.endT+=dt;for(const b of g.bs)if(b.fallT>0)b.fallT-=dt;if(g.endT>1.4){const alive=g.bs.filter(b=>!b.out&&b.fallT<=0).map(b=>b.i);return[...alive,...g.order.filter(i=>!alive.includes(i))]}return null}
+   const spd=g.t<20?1:g.t<40?1.35:1.8;
+   for(const t of g.tiles){if(t.gone)continue;if(t.k>0){t.k+=dt*1.05*spd;if(t.k>=1){t.gone=1;t.k=1}}}
+   for(const b of g.bs){if(b.out)continue;if(b.fallT>0){b.fallT-=dt;if(b.fallT<=0){b.out=true;g.order.unshift(b.i)}continue}
+     tmMove(g,b,dt,inp,(gg,bb,d)=>this.ai(gg,bb,d),950,160);
+     const t=this.tileAt(g,b.x,b.y);if(t){if(t.k===0&&g.t>1.5)t.k=.001}else if(b.dashT<=0||Math.hypot(b.x-HX.cx,b.y-HX.cy)>HX.R){b.fallT=.8;b.vx*=.4;b.vy*=.4;if(b.i===PME){Y.shake=8;beep(200,.4,'sine',.05)}else beep(500,.3,'sine',.03)}}
+   pyCollide(g,g.bs.filter(b=>!b.out&&b.fallT<=0));
+   const alive=g.bs.filter(b=>!b.out&&b.fallT<=0);if(alive.length<=1||g.t>=g.dur){g.done=true}
+   return null},
+ draw(g){ctx.fillStyle='#1d2433';ctx.fillRect(0,0,VW,VH);for(const t of g.tiles){if(t.gone)continue;ell(t.x,t.y,HX.tr,HX.tr,t.k>0?`rgb(${200+55*t.k|0},${120-80*t.k|0},90)`:'#7fd3ff')}for(const b of g.bs)if(!b.out)pyDrawBody(b,1)}};
+PY_GAMES.push(PY_HEX);GCOL.hex='#2f9ad0';WORLD.hex={gy:-14,theme:'sea'};WHY_CAUSE.hex='足元の床が抜けた';WHY_PUSH.hex='に押し出された';
+TM3.hex={sky:['#5aa9f0','#e3f4ff'],build(s){P3.hx=[];const geo=new THREE.CylinderGeometry(HX.tr/10*1.12,HX.tr/10*1.12,1,6);
+   for(const [x,y] of HX_TILES){const m=p3Mesh(geo,p3Mat('#7fd3ff'),true,true);m.rotation.y=Math.PI/6;m.position.set(wx(x),-.5,wz(y));s.add(m);P3.hx.push(m)}
+   const wat=p3Mesh(new THREE.CircleGeometry(70,48),new THREE.MeshStandardMaterial({color:'#2f86c8',roughness:.2,metalness:.1}),false,true);wat.rotation.x=-Math.PI/2;wat.position.y=-14;s.add(wat)},
+ sync(y,g,t){tmCam(17.5,16.5,[0,.82,.58],[0,-1,.5]);
+   g.tiles.forEach((T,k)=>{const m=P3.hx[k];if(!m)return;if(T.gone){if(m.visible){m.position.y-=.6;m.rotation.x+=.05;if(m.position.y<-16)m.visible=false}return}
+     m.visible=true;m.position.y=-.5+(T.k>0?Math.sin(t*60+k)*.08*T.k:0);const c=T.k>0?(T.k>.6?'#ff5a4a':'#ffb347'):(k%3===0?'#8fdcff':k%3===1?'#7fd3ff':'#6ec8f5');m.material.color.set(c)});
+   g.bs.forEach((b,i)=>{const c=P3.chars[i];if(b.out){c.visible=false;return}p3SyncChar(c,b,t,{});if(b.fallT>0){const k2=1-b.fallT/.8;c.position.y=-k2*k2*10}})},
+ overlay(y,g){const top=Math.max(110,H*.15);for(const b of g.bs){if(b.out||b.fallT>0)continue;const p=p3Proj(wx(b.x),5,wz(b.y));if(p.on)vt(b.i===PME?'YOU':PYS[b.i].name,p.x,p.y,b.i===PME?16:13,b.i===PME?'#fff27a':'#fff')}
+   const left=g.tiles.filter(t=>!t.gone).length;vt(`のこりの床 ${left}　${Math.max(0,Math.ceil(g.dur-g.t))}秒`,W/2,top-20,18,'#ffffff');
+   if(g.t>19.5&&g.t<21.5)popText('床が抜けるのが速くなった！',W/2,top+20,24,'#ff8a5c','#2a1f4a');if(g.t>39.5&&g.t<41.5)popText('さらに速く！',W/2,top+20,24,'#ff5a4a','#2a1f4a')}};
+/* ---------- 10秒ストップ（見えなくなったタイマーを10秒ちょうどで止める） ---------- */
+const PY_STOP={id:'stop10',name:'10秒ストップ',btn:'ストップ',rule:'タイマーがスタートしたら、心の中で数えて10.00秒ちょうどでボタンを押せ！ 3秒をすぎるとタイマーは見えなくなる。10秒にいちばん近い人の勝ち。',ctrl:'ボタン / 画面タップ / スペース',
+ make(){const g={id:'stop10',t:-1.2,stop:[null,null,null,null],plan:[0,1,2,3].map(i=>{const P=CPU(i);return 10+(P==='careful'?rand(-.35,.35):P==='greedy'?rand(-.7,.5):rand(-1.6,1.6))}),reveal:0,done:false};return g},
+ update(g,dt,inp){g.t+=dt;
+   const press=i=>{if(g.t<=0||g.stop[i]!==null||g.done)return;g.stop[i]=g.t;if(i===PME)beep(880,.08,'square',.05);else beep(600,.03,'triangle',.02)};
+   if(!g.done){if(inp.act)press(PME);for(const h of HUMX){const I=pIn(h,inp);if(I.act)press(h)}
+     for(let i=0;i<4;i++)if(!ISHUM(i)&&g.stop[i]===null&&g.t>=g.plan[i])press(i);
+     if(g.t>=16)for(let i=0;i<4;i++)if(g.stop[i]===null)g.stop[i]=16;
+     if(g.stop.every(v=>v!==null)){g.done=true;g.reveal=0;beep(520,.1)}}
+   else{g.reveal+=dt;if(g.reveal>4.2)return[0,1,2,3].sort((a,b)=>Math.abs(g.stop[a]-10)-Math.abs(g.stop[b]-10))}
+   return null},
+ draw(g){ctx.fillStyle='#1d2433';ctx.fillRect(0,0,VW,VH);vt(g.t<3?(Math.max(0,g.t)).toFixed(2):'？？.？？',VW/2,120,60,'#fff');for(let i=0;i<4;i++){const b={i,x:72+i*112,y:270,r:22,stun:0,out:false,dashT:0,flash:0,fx:0,fy:-1};pyDrawBody(b,1);if(g.stop[i]!==null)vt(g.done?g.stop[i].toFixed(2):'ストップ！',b.x,b.y-60,15,'#fff')}}};
+PY_GAMES.push(PY_STOP);GCOL.stop10='#3f7de0';
+function stFmt(v){return v>=16?'押さなかった':v.toFixed(2)+'秒'}
+TM3.stop10={sky:['#1f2a5a','#5a6ab8'],build(s){P3.bloom=.35;const st=p3Mesh(new THREE.CylinderGeometry(15,16,1,56),[p3Mat('#2a3566'),texMat('wood',6,'#c9b79a'),p3Mat('#2a3566')],false,true);st.position.y=-.5;s.add(st);
+   P3.ped=[0,1,2,3].map(i=>{const m=p3Mesh(new THREE.CylinderGeometry(1.6,1.8,1.2,28),p3Mat(PYS[i].col),true,true);m.position.set((i-1.5)*5.5,.6,2);s.add(m);return m})},
+ sync(y,g,t){tmCam(13,9,[0,.38,.93],[0,2.6,0]);for(let i=0;i<4;i++){const c=P3.chars[i];const x=(i-1.5)*5.5;const b={i,x:240+x*10,y:190-20,vx:0,vy:0,fx:0,fy:1,stun:0,out:false,dashT:0,flash:0,fallT:0};
+   const st=g.stop[i];const rk=g.done&&g.reveal>2.2?[0,1,2,3].sort((a,c2)=>Math.abs(g.stop[a]-10)-Math.abs(g.stop[c2]-10)).indexOf(i):-1;
+   p3SyncChar(c,b,t,{face:0,y:1.2,hop:rk===0?Math.abs(Math.sin(t*8))*.8:st!==null&&!g.done?.05:0,cheer:rk===0,squash:rk===3?.12:0});c.position.z=2}},
+ overlay(y,g){const top=Math.max(120,H*.17);const big=Math.min(110,W/7);
+   if(!g.done){if(g.t<0)popText('よーい…',W/2,top+20,big*.6,'#ffffff','#1a2246');else if(g.t<3)popText(g.t.toFixed(2),W/2,top+20,big,'#ffffff','#1a2246');else{popText('？？.？？',W/2,top+20,big,'#9aa3c8','#1a2246');vt('心の中で数えて！',W/2,top+big*.75,18,'#ffffff')}}
+   else{const k=Math.min(1,g.reveal/1.2);popText('10.00秒ちょうどは…',W/2,top,Math.min(34,W/16),'#ffffff','#1a2246')}
+   for(let i=0;i<4;i++){const p=p3Proj((i-1.5)*5.5,6.6,2);if(!p.on)continue;vt(i===PME?'YOU':PYS[i].name,p.x,p.y+46,i===PME?16:13,i===PME?'#fff27a':'#fff');
+     const v=g.stop[i];if(v===null){vt('…',p.x,p.y,22,'rgba(255,255,255,.6)')}else if(!g.done||g.reveal<.4+i*.35)popText('ストップ！',p.x,p.y,18,'#ffd23f','#1a2246');
+     else{const d=v-10;popText(v>=16?'—':v.toFixed(2),p.x,p.y-6,26,Math.abs(d)<.1?'#ffd23f':'#ffffff','#1a2246');vt(v>=16?'押さなかった':`${d>=0?'+':''}${d.toFixed(2)}秒`,p.x,p.y+20,14,Math.abs(d)<.1?'#ffd23f':d>0?'#ff9f8a':'#8ad0ff')}}}};
 function verBanner(on,newer){let el=document.getElementById('verBan');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='verBan';(document.body||document.documentElement).appendChild(el)}
   el.innerHTML=(newer?'新しい版が出ています。':'なかまと版が違います。')+'<b>みんな</b>再読み込みしてね <button type="button">再読み込み</button>';el.querySelector('button').onclick=()=>{try{const u=new URL(location.href);u.searchParams.set('_',Date.now().toString(36));if(NET.role==='guest'&&NET.code)u.searchParams.set('room',NET.code);location.href=u.toString()}catch(_){location.reload()}}}
 function verCheckRemote(){try{if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/NET_VER='([^']+)'/);if(m&&m[1]!==NET_VER)verBanner(true,true)}).catch(()=>{})}catch(_){}}
