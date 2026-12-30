@@ -1449,6 +1449,7 @@ function endM(){
 /* ---------- パーティ（試作） ---------- */
 let Y=null;
 const PYS=[{name:'アカマル',col:'#e2493b',acc:'antenna',ai:'careful',tag:'バランス型。CPUのときは慎重に立ち回る'},{name:'アオトゲ',col:'#3f7de0',acc:'spike',ai:'greedy',tag:'ガツガツ突撃。強いけど自滅も多い'},{name:'ミドリン',col:'#2f9a7f',acc:'helmet',ai:'careful',tag:'ビクビク慎重。漁夫の利をねらう'},{name:'キイロン',col:'#e0a21a',acc:'bandage',ai:'clumsy',tag:'ドジ。たまにとんでもない方向へ'}];
+function tapLbl(t){return typeof NET!=='undefined'&&NET.role==='guest'&&NET.on?'ホストが進めるのを待っています':t}
 let PME=0,HUMX=[];const ISHUM=i=>i===PME||HUMX.includes(i);const pIn=(i,inp)=>i===PME?inp:((inp.px&&inp.px[i])||{});const CPU=i=>ISHUM(i)?null:PYS[i].ai;
 const PY_AWARD=[10,6,3,1];
 function mkBody(i,x,y){return{i,x,y,vx:0,vy:0,r:15,dashCd:1.8,dashT:0,stun:0,out:false,fallT:0,fx:1,fy:0,score:0,thinkT:0,tgt:null,wob:null,flash:0}}
@@ -1741,7 +1742,7 @@ function renderY(){if(P3.ok&&p3Init()){p3Show(true);return renderY3()}const y=Y;
     const words=[...G2.rule];let line='',ly=150;for(const ch of words){if(ctx.measureText(line+ch).width>380){ctx.fillText(line,VW/2,ly);ly+=26;line=''}line+=ch}ctx.fillText(line,VW/2,ly);
     vt(G2.ctrl,VW/2,ly+44,13,'#9cc4ff',null,'"M PLUS Rounded 1c",sans-serif');
     PYS.forEach((p,i)=>{const b={i,x:90+i*100,y:300,r:14,stun:0,out:false,dashT:0,flash:0,fx:0,fy:1};pyDrawBody(b,1);vt(`${y.coins[i]}`,b.x+28,b.y,14,'#ffd23f',null)});
-    if(Math.floor(y.pt*2)%2===0)vt('タップでスタート',VW/2,252,20,'#fff27a')}
+    if(Math.floor(y.pt*2)%2===0)vt(tapLbl('タップでスタート'),VW/2,252,20,'#fff27a')}
   else{G2.draw(y.g);
     if(y.ph==='count'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,VW,VH);const n=3-Math.floor(y.pt),k=y.pt%1;vt(String(n),VW/2,VH/2,90*(1.4-k*.4),'#fff')}
     if(y.ph==='play'&&y.pt<.6)vt('スタート！',VW/2,VH/2,56*(1+(.6-y.pt)),'#fff27a');
@@ -1749,7 +1750,7 @@ function renderY(){if(P3.ok&&p3Init()){p3Show(true);return renderY3()}const y=Y;
     if(y.ph==='res'){ctx.fillStyle='rgba(20,24,33,.92)';ctx.fillRect(0,0,VW,VH);vt(`${G2.name} 結果`,VW/2,40,24,'#fff');
       y.rank.forEach((p,k)=>{const yy=96+k*56,P=PYS[p];rr(70,yy-22,340,44,10,p===PME?'rgba(226,73,59,.25)':'rgba(255,255,255,.06)');vt(`${k+1}位`,110,yy,22,k===0?'#ffd23f':'#fff',null);
         const b={i:p,x:160,y:yy,r:14,stun:0,out:false,dashT:0,flash:0,fx:1,fy:0};ell(b.x,b.y,14,14,P.col);vt(P.name,240,yy,18,'#fff',null,'"M PLUS Rounded 1c",sans-serif');vt(`+${PY_AWARD[k]}`,370,yy,20,'#ffd23f',null)});
-      if(y.pt>.6&&Math.floor(y.pt*2)%2===0)vt(y.gi+1<y.list.length?'タップで次へ':'タップで最終結果',VW/2,336,18,'#fff27a')}}
+      if(y.pt>.6&&Math.floor(y.pt*2)%2===0)vt(y.gi+1<y.list.length?tapLbl('タップで次へ'):tapLbl('タップで最終結果'),VW/2,336,18,'#fff27a')}}
   ctx.restore();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(joy&&y.ph==='play'){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),m=Math.min(d,36),ux=d?dx/d:0,uy=d?dy/d:0;
@@ -1957,7 +1958,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
     ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
     if(y.ph==='final'){const w=y.finalOrder[0],top=Math.max(110,H*.15);vt(w===PME?'優勝！おめでとう':`優勝は ${PYS[w].name}`,W/2,top,Math.min(40,W/12),'#fff');
       y.finalOrder.forEach((p,k)=>{const pp=p3Proj(P3.podX[k],P3.podH[k]+5.6,0);vt(`${k+1}位 ${PYS[p].name}${p===PME?'(YOU)':''}`,pp.x,pp.y,15,p===PME?'#fff27a':'#fff');vt(`🪙${y.coins[p]}`,pp.x,pp.y+20,14,'#ffd23f')});
-      if(y.pt>1.6&&Math.floor(y.pt*2)%2===0)vt('タップで結果へ',W/2,H-40,20,'#fff27a')}
+      if(y.pt>1.6&&Math.floor(y.pt*2)%2===0)vt(tapLbl('タップで結果へ'),W/2,H-40,20,'#fff27a')}
     if(ASSET.loading)vt('3Dモデルを読み込み中…',W/2,Math.max(100,H*.13),18,'#fff');
     else if(y.ph==='chars'&&P3.chars){P3.chars.forEach((c,i)=>{const p=p3Proj(c.position.x,c.scale.x*4.3,c.position.z);vt(PYS[i].name,p.x,p.y,i===y.sel?18:14,i===y.sel?'#fff27a':'#fff')})}
     return}
@@ -1987,7 +1988,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
     let line='',ly=134;for(const ch of[...G2.rule]){if(ctx.measureText(line+ch).width>370){ctx.fillText(line,VW/2,ly);ly+=24;line=''}line+=ch}ctx.fillText(line,VW/2,ly);
     rr(60,ly+20,360,30,15,'#eef2f8');vt(G2.ctrl,VW/2,ly+35,12,'#3f5a8a',null,'"M PLUS Rounded 1c",sans-serif');
     PYS.forEach((p,i)=>{const x=90+i*100;ell(x,290,13,13,p.col);if(i===PME){ctx.strokeStyle='#ffb800';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,290,17,0,TAU);ctx.stroke()}vt(i===PME?`${p.name}(YOU)`:p.name,x,268,12,i===PME?'#d08a00':'#2a2f3a',null,'"M PLUS Rounded 1c",sans-serif');if(y.mode!=='pick')vt(`🪙${y.coins[i]}`,x+30,290,12,'#b07a00',null)});
-    const pul=1+Math.sin(y.pt*6)*.04;ctx.save();ctx.translate(VW/2,338);ctx.scale(pul,pul);rr(-110,-20,220,40,20,'#ffd23f');rr(-110,-20,220,16,12,'rgba(255,255,255,.35)');popText('タップでスタート',0,1,17,'#ffffff','#c06000');ctx.restore()}
+    const pul=1+Math.sin(y.pt*6)*.04;ctx.save();ctx.translate(VW/2,338);ctx.scale(pul,pul);rr(-110,-20,220,40,20,'#ffd23f');rr(-110,-20,220,16,12,'rgba(255,255,255,.35)');popText(tapLbl('タップでスタート'),0,1,17,'#ffffff','#c06000');ctx.restore()}
   if(y.ph==='count'){const n=3-Math.floor(y.pt),k=y.pt%1,col=['#e2493b','#ffd23f','#2fbf71'][3-n]||'#fff';ctx.save();ctx.translate(VW/2,VH/2);const sc=k<.15?.6+k/.15*.8:1.4-((k-.15)/.85)*.3;ctx.scale(sc,sc);popText(String(n),0,0,110,col,'#ffffff');ctx.restore()}
   if(y.ph==='play'&&y.pt<.7){const k=y.pt/.7;ctx.save();ctx.translate(VW/2,VH/2);ctx.rotate(-.08);ctx.scale(1.3-k*.3,1.3-k*.3);ctx.globalAlpha=Math.min(1,(1-k)*3);popText('スタート！',0,0,64,'#ffd23f','#c02a20');ctx.restore();ctx.globalAlpha=1}
   if(y.ph==='stop'){const k=Math.min(1,y.pt*4);ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(.6+k*.4,.6+k*.4);popText('そこまで！',0,0,62,'#ffffff','#2a3a7a');ctx.restore()}
@@ -1998,7 +1999,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
       ell(140,yy,15,15,P.col);ell(135,yy-5,5,5,'rgba(255,255,255,.5)');vt(p===PME?`${P.name}(YOU)`:P.name,240,yy,17,'#2a2f3a',null,'"M PLUS Rounded 1c",sans-serif');
       if(y.mode!=='pick')popText(`+${rkAw(y,k)}`,372,yy,20,'#ffb800','#ffffff');else if(k===0)popText('WIN!',372,yy,20,'#ffb800','#ffffff');ctx.restore()});ctx.globalAlpha=1;
     if(y.g&&y.g.rhy&&y.g.rs)try{rStatsLine(y,y.g)}catch(_){}
-    if(y.pt>.6&&Math.floor(y.pt*2)%2===0)popText(y.mode==='pick'?'タップでミニゲーム選択へ':y.gi+1<y.list.length?'タップで次へ':'タップで表彰式へ',VW/2,(y.g&&y.g.rhy&&y.g.rs)?352:326,16,'#ffd23f','#7a4a00')}
+    if(y.pt>.6&&Math.floor(y.pt*2)%2===0)popText(y.mode==='pick'?tapLbl('タップでミニゲーム選択へ'):y.gi+1<y.list.length?tapLbl('タップで次へ'):tapLbl('タップで表彰式へ'),VW/2,(y.g&&y.g.rhy&&y.g.rs)?352:326,16,'#ffd23f','#7a4a00')}
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(joy&&y.ph==='play'){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),m=Math.min(d,36),ux=d?dx/d:0,uy=d?dy/d:0;
     ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,36,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(joy.ox+ux*m,joy.oy+uy*m,14,0,TAU);ctx.fill()}
@@ -3793,7 +3794,7 @@ TM3.bash={team:1,build(s){const pl=p3Mesh(new THREE.CylinderGeometry(15,15.4,1.2
 
 /* ---------- オンライン最大4人プレイ（PeerJS / テスト用BroadcastChannel） ---------- */
 const NET={on:false,role:null,peer:null,conn:null,code:'',st:'idle',err:'',gs:[],myId:'',hum:[],hostCh:-1,rq:[],sfx:[],sfxOn:false,sendT:0,lastPh:null,tg:null,tgAt:0,inT:0,prevK:{},lastIn:'',bc:null,lastSnap:0,verBad:0,selPend:null,myReady:false,warnOn:0};
-const NET_PRE='himatsubushi-party-v1-';const NET_VER='p31';const NET_MAX=4;
+const NET_PRE='himatsubushi-party-v1-';const NET_VER='p32';const NET_MAX=4;
 const NET_ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 MENU_PH.push('net');
 function netRand(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3848,6 +3849,11 @@ function netLost(){if(NET.role!=='guest')return;const wasOn=NET.on;netClose(true
 function netClose(silent){try{if(NET.on&&!silent)netSend({t:'bye'})}catch(_){}try{NET.conn&&NET.conn.close()}catch(_){}for(const g of NET.gs)try{g.conn&&g.conn.close()}catch(_){}try{NET.peer&&NET.peer.destroy()}catch(_){}try{NET.bc&&NET.bc.close()}catch(_){}
   Object.assign(NET,{on:false,role:null,peer:null,conn:null,bc:null,st:'idle',gs:[],myId:'',hum:[],hostCh:-1,rq:[],sfx:[],tg:null,lastPh:null,lastSnap:0,myReady:false,selPend:null,warnOn:0,verWarn:0});HUMX=[]}
 function netToast(t){let el=document.getElementById('netToast');if(!el){el=document.createElement('div');el.id='netToast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+/* キャラの入れかえ：ほかの人のキャラを選んだら、その人と交換する */
+function netSwap(g,i){const old=g.ch;const o=NET.gs.find(x=>x!==g&&x.ch===i);
+  if(o){o.ch=old;o.ready=false}else if(i===PME&&old>=0){PME=old;if(Y)Y.sel=old}
+  g.ch=i;g.ready=false;netSyncHum();if(o||old>=0)netToast(`${PYS[i].name}と${PYS[old>=0?old:i].name}が入れかわりました`)}
+function netHostSwap(i,before){const o=NET.gs.find(x=>x.ch===i);if(!o||before<0||before===i)return;o.ch=before;o.ready=false;netSyncHum();netToast(`${PYS[i].name}と${PYS[before].name}が入れかわりました`);netSnap(true)}
 /* 受信 */
 function netRecv(m,g){if(!m||!Y)return;const y=Y;
   if(NET.role==='host'){if(!g)return;
@@ -3855,8 +3861,7 @@ function netRecv(m,g){if(!m||!Y)return;const y=Y;
     if(m.t==='rt'){if(g.ch<0)return;const q=Object.assign({},m,{i:g.ch});NET.rq.push(q);for(const o of NET.gs)if(o!==g)netPost(q,o.id);return}
     if(m.t==='hello'){if(m.v!==NET_VER){NET.verBad=1;verBanner(true)}netSnap(true);if(MENU_PH.includes(y.ph))pmShow();return}
     if(m.t==='in'){const I=g.in;I.mx=m.mx||0;I.my=m.my||0;I.act+=m.act||0;if(m.pick!=null)I.pick=m.pick;if(m.flag)I.flag=m.flag;if(m.L)I.L=1;if(m.R)I.R=1;if(m.dt!=null)I.dt=m.dt;return}
-    if(m.t==='sel'||m.t==='ready'){const i=m.i;const taken=i===PME||NET.gs.some(o=>o!==g&&o.ch===i);if(y.ph==='chars'&&i>=0&&i<4&&!taken){g.ch=i;g.ready=m.t==='ready'&&!!m.on;netSyncHum();pmShow()}netSnap(true);return}
-    if(m.t==='tap'){if(['rules','res','final'].includes(y.ph))pyTap();return}
+    if(m.t==='sel'||m.t==='ready'){const i=m.i;if(y.ph==='chars'&&i>=0&&i<4){if(i!==g.ch){netSwap(g,i)}else g.ready=m.t==='ready'&&!!m.on;netSyncHum();pmShow()}netSnap(true);return}
     return}
   if(m.t==='bye'){netLost();return}
   if(m.t==='full'){netClose(true);NET.role=null;netFail('この部屋はもう4人そろっています');return}
@@ -3905,7 +3910,7 @@ function netGuestUpd(dt){const y=Y;y.pt+=dt;y.shake=Math.max(0,(y.shake||0)-dt*3
 /* 既存処理へのフック */
 const _netBeep=beep;beep=function(){_netBeep.apply(null,arguments);if(NET.role==='host'&&NET.on&&NET.sfxOn&&NET.sfx.length<40){const a=[...arguments],ph=Y&&Y.ph;if(ph!=='play'||(a[0]<=200)||(a[1]>=.25))NET.sfx.push(a)}};
 const _netUpdY=updY;updY=function(dt){if(NET.role==='guest'&&NET.on)return netGuestUpd(dt);NET.sfxOn=true;try{_netUpdY(dt)}finally{NET.sfxOn=false}netTick(dt)};
-const _netTap=pyTap;pyTap=function(){if(NET.role==='guest'&&NET.on){const y=Y;if(!y)return;if(y.ph==='play'){y.act++;return}if(['rules','res','final'].includes(y.ph)){netSend({t:'tap'});beep(520,.04)}return}_netTap()};
+const _netTap=pyTap;pyTap=function(){if(NET.role==='guest'&&NET.on){const y=Y;if(!y)return;if(y.ph==='play'){y.act++;return}if(['rules','res','final'].includes(y.ph)){netToast('進めるのはホストです');beep(300,.04)}return}_netTap()};
 const _netEndY=endY;endY=function(){if(NET.on&&NET.role==='host'){const y=Y;Object.assign(y,{ph:'menu',pt:0,g:null,gi:0,coins:[0,0,0,0],rank:null,finalOrder:null,mode:null,sel:PME});pmShow();netSnap(true);return}_netEndY()};
 const _netToMenu=toMenu;toMenu=function(){netClose();_netToMenu()};
 function netWho(i){return i===NET.hostCh&&NET.role==='guest'?'ホスト':'なかま'}
@@ -3918,19 +3923,18 @@ const _netPmShow=pmShow;pmShow=function(){const y=Y,el=$('#pmenu');if(!y)return 
       const row=document.createElement('div');row.className='pm-row';
       if(NET.gs.length<NET_MAX-1){const inv=document.createElement('button');inv.type='button';inv.className='pm-sub';const lb=`友達をもっと呼ぶ（部屋 ${NET.code}）`;inv.textContent=lb;inv.addEventListener('click',()=>netCopyLink(inv,lb));row.appendChild(inv)}
       const q=document.createElement('button');q.type='button';q.className='pm-sub';q.textContent='オンラインをやめる';q.addEventListener('click',()=>{netClose();pmShow()});row.appendChild(q);bd.appendChild(row)}}
-  if(y.ph==='chars'&&NET.on){const gch=netGuestCh();const cards=bd.querySelectorAll('.pm-grid.four .pm-card');cards.forEach((c,i)=>{if(gch.includes(i)){c.disabled=true;c.classList.add('taken');c.insertAdjacentHTML('beforeend','<em class="p2">なかま</em>')}});
-    const ok=bd.querySelector('.pm-go');const n=document.createElement('p');n.className='pm-note';n.innerHTML='なかま：'+NET.gs.map(g=>g.ch<0?'つないでいます…':g.ready?`<b>${PYS[g.ch].name}で準備OK！</b>`:`${PYS[g.ch].name}（選び中）`).join('　');bd.insertBefore(n,bd.firstChild);
+  if(y.ph==='chars'&&NET.on){const gch=netGuestCh();const cards=bd.querySelectorAll('.pm-grid.four .pm-card');cards.forEach((c,i)=>{if(gch.includes(i)){c.classList.add('taken');c.insertAdjacentHTML('beforeend','<em class="p2">なかま</em>');c.addEventListener('click',()=>netHostSwap(i,PME),{capture:true})}});
+    const ok=bd.querySelector('.pm-go');const n=document.createElement('p');n.className='pm-note';n.innerHTML='ほかの人のキャラを押すと入れかわります。なかま：'+NET.gs.map(g=>g.ch<0?'つないでいます…':g.ready?`<b>${PYS[g.ch].name}で準備OK！</b>`:`${PYS[g.ch].name}（選び中）`).join('　');bd.insertBefore(n,bd.firstChild);
     const allReady=NET.gs.every(g=>g.ready);
-    if(ok&&gch.includes(y.sel)){ok.disabled=true;ok.textContent='なかまと別のキャラにしてね'}
-    else if(ok&&!allReady){ok.classList.add('wait');ok.textContent=`${PYS[y.sel].name}で決定（なかまは選び中）`;ok.addEventListener('click',e=>{if(NET.gs.every(g=>g.ready)||ok._armed)return;e.stopImmediatePropagation();e.preventDefault();ok._armed=1;ok.textContent='なかまを待たずに始める？ もう一度押す';beep(440,.06)},{capture:true})}}}
+    if(ok&&!allReady){ok.classList.add('wait');ok.textContent=`${PYS[y.sel].name}で決定（なかまは選び中）`;ok.addEventListener('click',e=>{if(NET.gs.every(g=>g.ready)||ok._armed)return;e.stopImmediatePropagation();e.preventDefault();ok._armed=1;ok.textContent='なかまを待たずに始める？ もう一度押す';beep(440,.06)},{capture:true})}}}
 function netPanel(){const y=Y,el=$('#pmenu'),eye=$('#pmEye'),ti=$('#pmTitle'),bd=$('#pmBody');el.hidden=false;bd.innerHTML='';
   const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;bd.appendChild(e);return e};
   const btn=(cls,txt,fn,parent)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.addEventListener('click',fn);(parent||bd).appendChild(b);return b};
   eye.textContent='友達とオンライン';
   if(NET.role==='guest'&&NET.on){const sub=y.ph==='chars'?'キャラをえらぶ':y.ph==='gamesel'?'ホストがミニゲームを選んでいます…':'ホストがモードを選んでいます…';
     eye.textContent=`オンライン · 部屋 ${NET.code} · ${NET.hum.length+1}人`;ti.textContent=sub;
-    if(y.ph==='chars'){const g=mk('div','pm-grid four');PYS.forEach((p,i)=>{const tk=HUMX.includes(i);const b=document.createElement('button');b.type='button';b.className='pm-card'+(i===PME?' on':'')+(tk?' taken':'');b.disabled=tk;b.innerHTML=`<i style="background:${p.col}"></i><b>${p.name}</b><span>${p.tag}</span>${tk?`<em class="p2">${netWho(i)}</em>`:''}`;b.addEventListener('click',()=>{PME=i;y.sel=i;NET.myReady=false;NET.selPend={i,t:performance.now()/1000};netSend({t:'sel',i});beep(520+i*80,.06);netPanel()});g.appendChild(b)});
-      mk('p','pm-note',NET.myReady?`OK！ ${PYS[PME].name}で決定しました。ホストがスタートを押すと始まります`:'キャラを選んで「決定」を押してね');
+    if(y.ph==='chars'){const g=mk('div','pm-grid four');PYS.forEach((p,i)=>{const tk=HUMX.includes(i);const b=document.createElement('button');b.type='button';b.className='pm-card'+(i===PME?' on':'')+(tk?' taken':'');b.innerHTML=`<i style="background:${p.col}"></i><b>${p.name}</b><span>${p.tag}</span>${tk?`<em class="p2">${netWho(i)}</em>`:''}`;b.addEventListener('click',()=>{PME=i;y.sel=i;NET.myReady=false;NET.selPend={i,t:performance.now()/1000};netSend({t:'sel',i});beep(520+i*80,.06);netPanel()});g.appendChild(b)});
+      mk('p','pm-note',NET.myReady?`OK！ ${PYS[PME].name}で決定しました。ホストがスタートを押すと始まります`:'キャラを選んで「決定」を押してね。ほかの人のキャラを押すと入れかわります');
       const r0=mk('div','pm-row');btn(NET.myReady?'pm-sub':'pm-go',NET.myReady?'キャラを変える':`${PYS[PME].name}で決定`,()=>{const on=!NET.myReady;NET.myReady=on;NET.selPend={i:PME,t:performance.now()/1000};netSend({t:'ready',i:PME,on});beep(on?880:520,.08);netPanel()},r0)}
     else mk('p','pm-note',`あなたは ${PYS[PME].name}。はじまるまで少し待ってね`);
     const row=mk('div','pm-row');btn('pm-sub','オンラインをやめる',()=>{netClose();Y.ph='menu';pmShow()},row);return}
@@ -3963,7 +3967,7 @@ setInterval(()=>{try{if(!NET.on||NET.role!=='guest')return;const now=performance
 (function(){try{const r=new URLSearchParams(location.search).get('room');if(!r)return;setTimeout(()=>{start('party');Y.ph='net';netJoin(r)},300)}catch(_){}})();
 MENU_PH.push('wait');
 const _netCharTap=pmCharTap;pmCharTap=function(cx,cy){const y=Y;if(!y||y.ph!=='chars')return;const before=PME;_netCharTap(cx,cy);
-  if(NET.on&&HUMX.includes(PME)){PME=before;y.sel=before;pmShow();return}if(NET.on&&NET.role==='guest'&&PME!==before)netSend({t:'sel',i:PME})};
+  if(NET.on&&NET.role==='host'&&PME!==before)netHostSwap(PME,before);if(NET.on&&NET.role==='guest'&&PME!==before)netSend({t:'sel',i:PME})};
 
 function start(mode){lastMode=mode;joy=null;keys.clear();G=null;R=null;P=null;M=null;Y=null;try{document.activeElement&&document.activeElement.blur()}catch(_){}$('#hud').classList.toggle('micro',mode.startsWith('micro')||mode==='party');p3Show(false);if(mode==='party'){Y=newParty();setTimeout(pmShow,0);try{assetLoad();envLoad()}catch(_){}}else if(mode==='micro1'||mode==='micro2')M=newMicro(mode==='micro2');else if(mode==='micro-mosq')M=newMicro(false,'mosq');else if(mode==='roomba')R=newRoomba();else if(mode==='pigeon')P=newPigeonGame();else newGame(mode);$('#cooBtn').hidden=mode!=='pigeon';show(null);$('#hud').hidden=false;last=performance.now()}
 function pause(){const g=G||R||P||M||Y;if(!g||g.over)return;g.running=false;show('#pause');$('#resume').focus()}
