@@ -1469,7 +1469,7 @@ function pyCollide(g,bs){for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j
   if(d<m&&d>0){const nx=dx/d,ny=dy/d,ov=(m-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
     const va=a.vx*nx+a.vy*ny,vb=b.vx*nx+b.vy*ny,rel=va-vb;
     if(rel>0){const q=rel*.55;a.vx-=nx*q;a.vy-=ny*q;b.vx+=nx*q;b.vy+=ny*q;
-      if(a.dashT>0&&b.dashT<=0){b.vx+=nx*170;b.vy+=ny*170;b.flash=.2;a.dashT=0}
+      if(a.dashT>0&&b.dashT<=0){b.vx+=nx*170;b.vy+=ny*170;b.flash=.2;a.dashT=0;b.lastBy=a.i;b.lastByT=performance.now()/1000}
       if(b.dashT>0&&a.dashT<=0){a.vx-=nx*170;a.vy-=ny*170;a.flash=.2;b.dashT=0}
       if(rel>120){Y.shake=Math.max(Y.shake,Math.min(8,rel/50));if(a.i===PME||b.i===PME)beep(110,.07,'square',.07)}
       if(g.onBump)g.onBump(g,a,b,rel)}}}}
@@ -1730,7 +1730,7 @@ function updY(dt){const y=Y;y.pt+=dt;if(MENU_PH.includes(y.ph)||y.ph==='final')r
     let mx=0,my=0;if(keys.has('a')||keys.has('arrowleft'))mx--;if(keys.has('d')||keys.has('arrowright'))mx++;if(keys.has('w')||keys.has('arrowup'))my--;if(keys.has('s')||keys.has('arrowdown'))my++;
     if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){mx=dx/Math.max(36,d);my=dy/Math.max(36,d)}}
     const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
-    const hi=netHostIn(y,{mx,my,act:y.act,pick:y.pick,flag:y.flag});const G0=y.list[y.gi],inp={mx:hi.mx,my:hi.my,act:hi.act,pick:hi.pick,flag:hi.flag,rtaps:y.rtaps||[],px:NET.role==='host'?netPX(y):null};const rank=netRun(y,()=>G0.update(y.g,dt,inp));netSendTaps(y,inp.rtaps);y.act=0;y.pick=null;y.flag=null;y.rtaps=[];
+    const hi=netHostIn(y,{mx,my,act:y.act,pick:y.pick,flag:y.flag});const G0=y.list[y.gi],inp={mx:hi.mx,my:hi.my,act:hi.act,pick:hi.pick,flag:hi.flag,rtaps:y.rtaps||[],px:NET.role==='host'?netPX(y):null};const rank=netRun(y,()=>G0.update(y.g,dt,inp));try{pyWhy(y.g)}catch(_){}netSendTaps(y,inp.rtaps);y.act=0;y.pick=null;y.flag=null;y.rtaps=[];
     if(rank){y.rank=rank;y.ph='stop';y.pt=0;beep(440,.1);beep(330,.2,'square',.05,.1)}}
   else if(y.ph==='stop'){if(y.pt>1){y.ph='res';y.pt=0;y.rank.forEach((p,k)=>y.coins[p]+=rkAw(y,k))}}
 }
@@ -1972,7 +1972,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
   p3TickParts(dt);p3Render();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   const lab=(txt,b,yy,size,col)=>{const p=p3Proj(wx(b.x),yy,wz(b.y));if(p.on)vt(txt,p.x,p.y,size,col)};
-  if(g&&y.ph!=='rules'&&y.ph!=='res'){
+  if(g&&y.ph!=='rules'&&y.ph!=='res'){try{pyWhyDraw(g,lab)}catch(_){}
     if(g.id==='sumo'||g.id==='coin'){for(const b of g.bs){if(b.out||b.fallT>0)continue;lab(b.i===PME?'YOU':PYS[b.i].name,b,b.i===PME?5.6:5,b.i===PME?16:13,b.i===PME?'#fff27a':'#fff');if(g.id==='coin')lab(`🪙${b.score}`,b,b.i===PME?6.8:6.2,15,'#ffd23f')}}
     if(g.id==='coin')vt(`残り ${Math.max(0,Math.ceil(g.dur-g.t))}`,W/2,Math.max(96,H*.13),22,'#fff');
     if(g.id==='sumo'&&g.t>5&&g.t<7)vt('土俵が縮みはじめた',W/2,Math.max(96,H*.13),20,'#fff');
@@ -1999,7 +1999,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
     const MED=['#ffc93c','#c9d1da','#d9925a','#9aa3ad'];
     y.rank.forEach((p,k)=>{const yy=110+k*54,P=PYS[p],sl=Math.min(1,Math.max(0,(y.pt-k*.08)*4));ctx.save();ctx.translate((1-sl)*80,0);ctx.globalAlpha=sl;
       rr(62,yy-22,356,44,22,p===PME?'#fff3c4':'#f1f4f9');ell(92,yy,19,19,MED[k]);popText(`${rkLab(y,k)}`,92,yy+1,20,'#ffffff','rgba(0,0,0,.35)');
-      ell(140,yy,15,15,P.col);ell(135,yy-5,5,5,'rgba(255,255,255,.5)');vt(p===PME?`${P.name}(YOU)`:P.name,240,yy,17,'#2a2f3a',null,'"M PLUS Rounded 1c",sans-serif');
+      ell(140,yy,15,15,P.col);ell(135,yy-5,5,5,'rgba(255,255,255,.5)');const wl=pyWhyLine(y.g,p,k);vt(p===PME?`${P.name}(YOU)`:P.name,240,wl?yy-8:yy,17,'#2a2f3a',null,'"M PLUS Rounded 1c",sans-serif');if(wl)vt(wl,262,yy+11,11,'#5a6478',null,'"M PLUS Rounded 1c",sans-serif');
       if(y.mode!=='pick')popText(`+${rkAw(y,k)}`,372,yy,20,'#ffb800','#ffffff');else if(k===0)popText('WIN!',372,yy,20,'#ffb800','#ffffff');ctx.restore()});ctx.globalAlpha=1;
     if(y.g&&y.g.rhy&&y.g.rs)try{rStatsLine(y,y.g)}catch(_){}
     if(y.pt>.6&&Math.floor(y.pt*2)%2===0)popText(y.mode==='pick'?tapLbl('タップでミニゲーム選択へ'):y.gi+1<y.list.length?tapLbl('タップで次へ'):tapLbl('タップで表彰式へ'),VW/2,(y.g&&y.g.rhy&&y.g.rs)?352:326,16,'#ffd23f','#7a4a00')}
@@ -2084,6 +2084,33 @@ function p3CharKK(i){const g=new THREE.Group(),body=new THREE.Group();g.add(body
   g.body=body;g.idx=i;g.isModel=true;g.scale.setScalar(1.35);return g}
 const KK_ON=false;const _p3CharKen=p3Char;p3Char=function(i){if(KK_ON&&KK.ready)return p3CharKK(i);return _p3CharKen(i)};
 const _assetLoadKK=assetLoad;assetLoad=function(){try{if(KK_ON)kkLoad()}catch(e){KK.failed=true}return _assetLoadKK()};
+/* 何で勝った・負けたのかを見せる：脱落の順番と原因、コインの増減、うばった・うばわれたを記録して、
+   プレイ中は頭の上に「+5」「−2」と出来事のテロップ、結果画面には一人ずつの決め手を出す */
+const WHY_CAUSE={snow:'雪玉にひかれた',bar:'バーに当たった',hot:'爆弾が爆発',tile:'床が落ちた',mush:'乗りおくれた',book:'ページにはさまれた',sumo:'土俵から落ちた',tank:'3回当てられた'};
+const WHY_PUSH={sumo:'に押し出された',tile:'に押し出された',mush:'に押し出された',book:'に押し出された',bar:'にぶつけられた'};
+function pyScoreOf(g,i){if(g.id==='grab')return g.coins[i];if(g.id==='coin')return g.bs[i].score;return null}
+function pyWhy(g){if(!g||g.rhy)return;const now=performance.now()/1000;
+  if(!g.st)g.st={out:[0,0,0,0],by:[-1,-1,-1,-1],ord:0,got:[0,0,0,0],lost:[0,0,0,0],stole:[0,0,0,0],stolen:[0,0,0,0],spike:[0,0,0,0],bump:[0,0,0,0],prev:[null,null,null,null],pops:[],feed:[],t:0};
+  const st=g.st,dt=Math.min(.1,now-(st.lt||now));st.lt=now;st.t+=dt;
+  for(const p of st.pops)p.t+=dt;st.pops=st.pops.filter(p=>p.t<1.1);for(const f of st.feed)f.t+=dt;st.feed=st.feed.filter(f=>f.t<2.6);
+  const pop=(i,txt,col)=>st.pops.push({i,txt,col,t:0});const feed=(txt,me)=>{st.feed.push({txt,me:me?1:0,t:0});if(st.feed.length>3)st.feed.shift()};
+  const N=i=>i===PME?'あなた':PYS[i].name;
+  if(g.bs){for(const b of g.bs){const i=b.i;if(st.out[i])continue;if(b.out||b.fallT>0||b.squashed){st.ord++;st.out[i]=st.ord;const by=b.lastBy!=null&&b.lastBy>=0&&now-(b.lastByT||0)<1.8&&b.lastBy!==i?b.lastBy:-1;st.by[i]=by;
+      feed(by>=0&&WHY_PUSH[g.id]?`${N(i)}が${N(by)}${WHY_PUSH[g.id]}`:`${N(i)}：${WHY_CAUSE[g.id]||'脱落'}`,i===PME||by===PME)}}}
+  if(g.id==='grab'&&g.fly)for(const f of g.fly){if(f.seen)continue;f.seen=1;st.stole[f.to]+=f.n;st.stolen[f.from]+=f.n;feed(`${N(f.to)}が${N(f.from)}から${f.n}枚うばった`,f.to===PME||f.from===PME)}
+  for(let i=0;i<4;i++){const v=pyScoreOf(g,i);if(v==null)continue;const pv=st.prev[i];st.prev[i]=v;if(pv==null||v===pv)continue;const d=v-pv;
+    if(d>0){st.got[i]+=d;pop(i,`+${d}`,'#ffe066')}else{st.lost[i]-=d;pop(i,`${d}`,'#ff8a80');
+      if(g.id==='coin'){const b=g.bs[i];if(-d>=3){st.spike[i]+=-d;feed(`${N(i)}がトゲ玉で${-d}枚ばらまいた`,i===PME)}else{st.bump[i]+=-d;const by=b.lastBy!=null&&now-(b.lastByT||0)<1?b.lastBy:-1;if(by>=0&&by!==i)feed(`${N(by)}が${N(i)}のコインをはじいた`,i===PME||by===PME)}}}}}
+function pyWhyLine(g,i,k){const st=g&&g.st;if(!st)return'';const N=j=>j===PME?'あなた':PYS[j].name;
+  if(g.id==='coin')return `コイン${g.bs[i].score}枚（拾った${st.got[i]}・落とした${st.lost[i]}）`;
+  if(g.id==='grab')return `コイン${g.coins[i]}枚（うばった${st.stole[i]}・うばわれた${st.stolen[i]}）`;
+  if(g.bs&&WHY_CAUSE[g.id]!==undefined||g.bs&&st.ord>0){if(!st.out[i])return k===0?'最後まで残った！':'最後まで残った';const by=st.by[i];
+    return `${st.out[i]}番目に脱落：`+(by>=0&&WHY_PUSH[g.id]?`${N(by)}${WHY_PUSH[g.id]}`:(WHY_CAUSE[g.id]||'脱落'))}
+  return''}
+function pyWhyDraw(g,lab){const st=g&&g.st;if(!st||!g.bs)return;
+  for(const p of st.pops){const b=g.bs[p.i];if(!b||b.out)continue;const k=p.t/1.1;ctx.globalAlpha=Math.min(1,(1-k)*2.5);lab(p.txt,b,(p.i===PME?7.6:7)+k*2.2,p.i===PME?26:20,p.col);ctx.globalAlpha=1}
+  st.feed.forEach((f,n)=>{const a=Math.min(1,(2.6-f.t)*2.5,f.t*8);ctx.globalAlpha=a;const y0=Math.max(130,H*.17)+n*30;const w=Math.min(W-40,ctx.measureText?Math.max(220,f.txt.length*17+40):300);
+    rr(W/2-w/2,y0-14,w,28,14,f.me?'rgba(255,210,63,.95)':'rgba(20,24,40,.7)');vt(f.txt,W/2,y0,15,f.me?'#3a2a00':'#fff');ctx.globalAlpha=1})}
 function p3Clouds(s){const cl=[];for(let k=0;k<7;k++){const g=new THREE.Group();const n=4+Math.floor(Math.random()*3);for(let j=0;j<n;j++){const m=p3Mesh(new THREE.SphereGeometry(rand(1.6,2.8),14,10),p3Mat('#ffffff'),false);m.position.set(j*2.2-n,rand(-.5,.8),rand(-1,1));g.add(m)}
   g.position.set(rand(-60,60),rand(16,26),rand(-70,-35));g.spd=rand(.4,1);s.add(g);cl.push(g)}return cl}
 const SKY={sumo:['#5fb2f0','#d6f0ff'],coin:['#6cc3f5','#e5f7ff'],tile:['#7d8cf0','#f6d9ff'],bar:['#ff9a62','#ffe3b0'],lobby:['#6cc3f5','#fff1d6'],podium:['#ffb36b','#fff3c4']};
@@ -2293,8 +2320,8 @@ const PY_RHYTHM={id:'rhythm',name:'リズム行進',btn:'ドン！',rule:'太鼓
      g.cpuPlan[i]=g.exp.filter(()=>Math.random()>miss).map(e=>e.t+(Math.random()+Math.random()+Math.random()-1.5)*sd*1.6+(P==='greedy'?-.015:0));
      if(P==='clumsy')for(let k=0;k<4;k++)g.cpuPlan[i].push(T(g.lead+4+Math.floor(Math.random()*g.rounds)*8+Math.random()*4));g.cpuPlan[i].sort((a,b)=>a-b)}},
  tap(g,i,at){g.taps[i].push(at);if(i!==PME)rDrum(at,i);else rDrum(rClock(),i);
-   let best=null,bd=.2;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
-   let grade;if(best){best.m[i]=true;grade=bd<.065?2:bd<.14?1:0;g.pts[i]+=grade}else grade=-1;
+   let best=null,bd=.26;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
+   let grade;if(best){best.m[i]=true;grade=bd<.095?2:bd<.2?1:0;g.pts[i]+=grade}else grade=-1;
    g.fx.push({i,grade,t:0});if(i===PME&&grade===2)beep(1568,.04,'square',.03)},
  update(g,dt,inp){g.t+=dt;if(!g.ready)this.start(g);const now=rClock();
    for(const at of(inp.rtaps||[]))this.tap(g,PME,at);for(const h of HUMX)for(const at of(pIn(h,inp).rtaps||[]))this.tap(g,h,at);
@@ -2322,8 +2349,8 @@ function rgStart(g,def){rEnsureAC();g.spb=60/def.bpm;g.t0=rClock()+.6;g.ready=tr
     g.cpuPlan[i]=g.exp.filter(e=>Math.random()>miss*(e.hard?2:1)).map(e=>e.t+(Math.random()+Math.random()+Math.random()-1.5)*sd*1.6*(e.hard?1.35:1)+(P==='greedy'?-.015:0));
     if(P==='clumsy')for(let k=0;k<3;k++){const e=g.exp[Math.floor(Math.random()*g.exp.length)];g.cpuPlan[i].push(e.cueT+.05)}g.cpuPlan[i].sort((a,b)=>a-b)}}
 function rgTap(g,i,at,def){g.taps[i].push(at);def.hitSound(i,i===PME?rClock():at);
-  let best=null,bd=.2;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
-  let grade;if(best){best.m[i]=true;grade=bd<.065?2:bd<.14?1:0;best.res[i]=grade;best.at[i]=at;g.pts[i]+=grade}else grade=-1;
+  let best=null,bd=.26;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
+  let grade;if(best){best.m[i]=true;grade=bd<.095?2:bd<.2?1:0;best.res[i]=grade;best.at[i]=at;g.pts[i]+=grade}else grade=-1;
   g.fx.push({i,grade,t:0,e:best});if(i===PME&&grade===2)beep(1568,.04,'square',.03)}
 function rgUpdate(g,dt,inp,def){g.t+=dt;if(!g.ready)rgStart(g,def);const now=rClock();
   for(const at of(inp.rtaps||[]))rgTap(g,PME,at,def);for(const h of HUMX)for(const at of(pIn(h,inp).rtaps||[]))rgTap(g,h,at,def);
@@ -2430,7 +2457,7 @@ function p3OverlayRhy(y,g){const now=rVis(),top=Math.max(110,H*.15);
   for(const e of g.exp){const d=now-e.cueT;if(d>=0&&d<.35){const txt=g.id==='mochi'?({long:'ハ〜イ',off:'ハッ！',tri:'ハ',dbl:'ハイ'}[e.kind]||'ハイ！'):g.id==='pong'?(e.kind==='lob'?'ポーン':e.kind==='smash'?'パシッ':'ポン'):(e.kind==='melon'?'ヒュ〜ン':'ヒュッ');
       ctx.globalAlpha=1-d/.35;popText(txt,W/2,top+(g.id==='mochi'?0:30)-d*30,g.id==='mochi'?44:30,'#ffd23f','#2a1f4a');ctx.globalAlpha=1}}
   for(let i=0;i<4;i++){const pp=p3Proj(RX(i),-0.4,g.id==='mochi'?4.6:3);vt(`${i===PME?'YOU':PYS[i].name}  ${g.pts[i]}点`,pp.x,pp.y,i===PME?15:13,i===PME?'#fff27a':'#fff');
-    const f=rgLastFor(g,i);if(f){const p=p3Proj(RX(i),6.4,1.5),k=f.t/.7;ctx.globalAlpha=(1-k)*(ISHUM(i)?1:.4);const T=f.grade===2?['ピッタリ！','#ffd23f']:f.grade===1?['OK','#ffffff']:f.grade===-1?['ズレ','#ff8a8a']:['ミス','#9aa3ad'];popText(T[0],p.x,p.y-k*30,i===PME?22:15,T[1]);ctx.globalAlpha=1}}}
+    const f=rgLastFor(g,i);if(f){const p=p3Proj(RX(i),6.4,1.5),k=f.t/.7;ctx.globalAlpha=(1-k)*(ISHUM(i)?1:.4);const T=f.grade===2?['ピッタリ！','#ffd23f']:f.grade===1?[f.dev<-.045?'はやい':f.dev>.045?'おそい':'OK','#ffffff']:f.grade===-1?['ズレ','#ff8a8a']:['ミス','#9aa3ad'];popText(T[0],p.x,p.y-k*30,i===PME?22:15,T[1]);ctx.globalAlpha=1}}}
 
 function p3BuildRhythm(s){s.background=p3Sky('#2a1f5a','#7a3fa0');
   const st=p3Mesh(new THREE.CylinderGeometry(16,17,1.2,48),[p3Mat('#3a2a5a'),texMat('wood',6,'#b59ae0'),p3Mat('#3a2a5a')],false,true);st.position.y=-.6;s.add(st);
@@ -2458,7 +2485,7 @@ function p3OverlayRhythm(y,g){const s=PY_RHYTHM.seg(g),top=Math.max(110,H*.15);
       ell(x,yy,13,13,on?(s.k==='call'?'#ff7a3d':'#ffd23f'):'rgba(255,255,255,.18)');ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,yy,13,0,TAU);ctx.stroke()})}
   for(let i=0;i<4;i++){const x=(i-1.5)*5.5,pp=p3Proj(x,-0.4,2.5);vt(`${i===PME?'YOU':PYS[i].name}  ${g.pts[i]}点`,pp.x,pp.y,i===PME?15:13,i===PME?'#fff27a':'#fff')}
   const lastFx={};for(const f of g.fx)lastFx[f.i]=f;
-  for(const f of Object.values(lastFx)){const x=(f.i-1.5)*5.5,p=p3Proj(x,6.2,2.5),k=f.t/.7;ctx.globalAlpha=(1-k)*(ISHUM(f.i)?1:.4);const T=f.grade===2?['ピッタリ！','#ffd23f']:f.grade===1?['OK','#ffffff']:f.grade===-1?['ズレ','#ff8a8a']:['ミス','#9aa3ad'];if(f.i===PME||f.grade!==0||!f.miss)popText(T[0],p.x,p.y-k*30,f.i===PME?22:15,T[1]);ctx.globalAlpha=1}}
+  for(const f of Object.values(lastFx)){const x=(f.i-1.5)*5.5,p=p3Proj(x,6.2,2.5),k=f.t/.7;ctx.globalAlpha=(1-k)*(ISHUM(f.i)?1:.4);const T=f.grade===2?['ピッタリ！','#ffd23f']:f.grade===1?[f.dev<-.045?'はやい':f.dev>.045?'おそい':'OK','#ffffff']:f.grade===-1?['ズレ','#ff8a8a']:['ミス','#9aa3ad'];if(f.i===PME||f.grade!==0||!f.miss)popText(T[0],p.x,p.y-k*30,f.i===PME?22:15,T[1]);ctx.globalAlpha=1}}
 
 /* ---------- 新ミニゲームの3D ---------- */
 function p3Bunting(s,pts,y){const cols=['#e2493b','#ffd23f','#3f7de0','#2f9a7f','#ff7eb6','#ffffff'];
@@ -2841,11 +2868,11 @@ PY_KARATE.rule='投げられた瓦やツボを、目の前に来た瞬間にパ�
 for(const G of[PY_MOCHI,PY_PONG,PY_KARATE,PY_RHYTHM])G.ctrl='タップ / ボタン / どのキーでも（リズムに合わせて）';
 /* 判定：成績・コンボ・はやい/おそい・空振りペナルティ */
 function rgSt(g,i){if(!g.rs)g.rs=[0,1,2,3].map(()=>({p:0,o:0,z:0,m:0,stray:0,combo:0,max:0,devs:[]}));return g.rs[i]}
-function rgJudgeTap(g,i,at){const S=rgSt(g,i);let best=null,bd=.2;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
+function rgJudgeTap(g,i,at){const S=rgSt(g,i);let best=null,bd=.26;for(const e of g.exp){if(e.m[i])continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
   let grade,dev=0;
-  if(best){best.m[i]=true;dev=at-best.t;grade=bd<.065?2:bd<.14?1:0;if(best.res)best.res[i]=grade;if(best.at)best.at[i]=at;g.pts[i]+=grade;
+  if(best){best.m[i]=true;dev=at-best.t;grade=bd<.095?2:bd<.2?1:0;if(best.res)best.res[i]=grade;if(best.at)best.at[i]=at;g.pts[i]+=grade;
     if(grade>0){S.combo++;S.max=Math.max(S.max,S.combo);S.devs.push(dev);if(grade===2)S.p++;else S.o++}else{S.combo=0;S.z++}}
-  else{grade=-1;g.pts[i]=Math.max(0,g.pts[i]-1);S.combo=0;S.stray++}
+  else{grade=-1;S.stray++}
   g.fx.push({i,grade,t:0,e:best,dev,combo:S.combo});
   if(i===PME){if(grade===2)beep(1568,.04,'square',.03);else if(grade===1)beep(1175,.035,'triangle',.03);else beep(140,.09,'sawtooth',.035)}
   return grade}
@@ -2933,11 +2960,11 @@ rMusic=function(at,b,g,id){const S=R_STY[id],spb=g.spb,T=x=>at+x*spb,bb=((b%4)+4
   const M=S.melody;if(M){const base=(mbar%2)*8+bb*2;for(let e=0;e<2;e++){const n=M[base+e];if(n!=null)rTone(T(sw(e*.5)),f(n+12),spb*.4,'triangle',.045)}}};
 /* 判定：おてほんは自動。練習は判定だけ見せて点にしない。空振りペナルティは本番だけ */
 function rgScoreFrom(g){if(g._sf==null||!g._prep){let m=1e9;for(const e of g.exp)if(!e.demo&&!e.prac)m=Math.min(m,e.cueT!=null?e.cueT:e.t-g.spb);g._sf=m-.15;const v=g._sf;if(!g._prep)g._sf=null;return v}return g._sf}
-rgJudgeTap=function(g,i,at){const S=rgSt(g,i);let best=null,bd=.24;for(const e of g.exp){if(e.m[i]||e.demo)continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
+rgJudgeTap=function(g,i,at){const S=rgSt(g,i);let best=null,bd=.3;for(const e of g.exp){if(e.m[i]||e.demo)continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
   let grade,dev=0;
-  if(best){best.m[i]=true;dev=at-best.t;grade=bd<.085?2:bd<.165?1:0;if(i===PME&&best.prac){(g.calDevs=g.calDevs||[]).push(dev)}if(best.res)best.res[i]=grade;if(best.at)best.at[i]=at;
+  if(best){best.m[i]=true;dev=at-best.t;grade=bd<.1?2:bd<.21?1:0;if(i===PME&&best.prac){(g.calDevs=g.calDevs||[]).push(dev)}if(best.res)best.res[i]=grade;if(best.at)best.at[i]=at;
     if(!best.prac){g.pts[i]+=grade;if(grade>0){S.combo++;S.max=Math.max(S.max,S.combo);S.devs.push(dev);if(grade===2)S.p++;else S.o++}else{S.combo=0;S.z++}}}
-  else{grade=-1;if(at>=rgScoreFrom(g)){g.pts[i]=Math.max(0,g.pts[i]-1);S.combo=0;S.stray++}}
+  else{grade=-1;if(at>=rgScoreFrom(g)){S.combo=0;S.stray++}}
   g.fx.push({i,grade,t:0,e:best,dev,combo:S.combo,prac:best&&best.prac});
   if(i===PME){if(grade===2)beep(1568,.04,'square',.03);else if(grade===1)beep(1175,.035,'triangle',.03);else beep(140,.09,'sawtooth',.035)}
   return grade};
