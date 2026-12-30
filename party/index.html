@@ -2082,8 +2082,8 @@ function p3CharKK(i){const g=new THREE.Group(),body=new THREE.Group();g.add(body
     const mk=p3Mesh(new THREE.OctahedronGeometry(.34),p3Mat('#ffd23f',{gloss:1,e:'#806000',ei:.5}),false);mk.scale.set(1,1.4,1);mk.position.y=3.6;g.add(mk);g.marker=mk}
   const stars=new THREE.Group();for(let k=0;k<3;k++)stars.add(p3Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshBasicMaterial({color:'#fff27a'}),false));stars.position.y=3.1;stars.visible=false;g.add(stars);g.stars=stars;
   g.body=body;g.idx=i;g.isModel=true;g.scale.setScalar(1.35);return g}
-const _p3CharKen=p3Char;p3Char=function(i){if(KK.ready)return p3CharKK(i);return _p3CharKen(i)};
-const _assetLoadKK=assetLoad;assetLoad=function(){try{kkLoad()}catch(e){KK.failed=true}return _assetLoadKK()};
+const KK_ON=false;const _p3CharKen=p3Char;p3Char=function(i){if(KK_ON&&KK.ready)return p3CharKK(i);return _p3CharKen(i)};
+const _assetLoadKK=assetLoad;assetLoad=function(){try{if(KK_ON)kkLoad()}catch(e){KK.failed=true}return _assetLoadKK()};
 function p3Clouds(s){const cl=[];for(let k=0;k<7;k++){const g=new THREE.Group();const n=4+Math.floor(Math.random()*3);for(let j=0;j<n;j++){const m=p3Mesh(new THREE.SphereGeometry(rand(1.6,2.8),14,10),p3Mat('#ffffff'),false);m.position.set(j*2.2-n,rand(-.5,.8),rand(-1,1));g.add(m)}
   g.position.set(rand(-60,60),rand(16,26),rand(-70,-35));g.spd=rand(.4,1);s.add(g);cl.push(g)}return cl}
 const SKY={sumo:['#5fb2f0','#d6f0ff'],coin:['#6cc3f5','#e5f7ff'],tile:['#7d8cf0','#f6d9ff'],bar:['#ff9a62','#ffe3b0'],lobby:['#6cc3f5','#fff1d6'],podium:['#ffb36b','#fff3c4']};
