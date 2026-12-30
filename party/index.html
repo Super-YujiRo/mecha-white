@@ -1994,7 +1994,7 @@ function renderY3(){const y=Y;pyLayout();const now=performance.now()/1000,dt=Mat
     const pul=1+Math.sin(y.pt*6)*.04;ctx.save();ctx.translate(VW/2,338);ctx.scale(pul,pul);rr(-110,-20,220,40,20,'#ffd23f');rr(-110,-20,220,16,12,'rgba(255,255,255,.35)');popText(tapLbl('タップでスタート'),0,1,17,'#ffffff','#c06000');ctx.restore()}
   if(y.ph==='count'){const n=3-Math.floor(y.pt),k=y.pt%1,col=['#e2493b','#ffd23f','#2fbf71'][3-n]||'#fff';ctx.save();ctx.translate(VW/2,VH/2);const sc=k<.15?.6+k/.15*.8:1.4-((k-.15)/.85)*.3;ctx.scale(sc,sc);popText(String(n),0,0,110,col,'#ffffff');ctx.restore()}
   if(y.ph==='play'&&y.pt<.7){const k=y.pt/.7;ctx.save();ctx.translate(VW/2,VH/2);ctx.rotate(-.08);ctx.scale(1.3-k*.3,1.3-k*.3);ctx.globalAlpha=Math.min(1,(1-k)*3);popText('スタート！',0,0,64,'#ffd23f','#c02a20');ctx.restore();ctx.globalAlpha=1}
-  if(y.ph==='stop'){const k=Math.min(1,y.pt*4);ctx.save();ctx.fillStyle=`rgba(14,20,42,${.5*k})`;ctx.fillRect(-3000,-3000,8000,8000);ctx.translate(VW/2,VH/2);ctx.scale(.6+k*.4,.6+k*.4);popText('そこまで！',0,0,62,'#ffffff','#2a3a7a');ctx.restore()}
+  if(y.ph==='stop'&&!(y.g&&y.g.noStop)){const k=Math.min(1,y.pt*4);ctx.save();ctx.fillStyle=`rgba(14,20,42,${.5*k})`;ctx.fillRect(-3000,-3000,8000,8000);ctx.translate(VW/2,VH/2);ctx.scale(.6+k*.4,.6+k*.4);popText('そこまで！',0,0,62,'#ffffff','#2a3a7a');ctx.restore()}
   if(y.ph==='res'){const gc=GCOL[G2.id]||'#e2493b';rr(36,60,408,280,22,'rgba(255,255,255,.95)');popBanner(`${G2.name} 結果`,VW/2,52,320,56,gc);
     const MED=['#ffc93c','#c9d1da','#d9925a','#9aa3ad'];
     y.rank.forEach((p,k)=>{const yy=110+k*54,P=PYS[p],sl=Math.min(1,Math.max(0,(y.pt-k*.08)*4));ctx.save();ctx.translate((1-sl)*80,0);ctx.globalAlpha=sl;
@@ -2104,6 +2104,7 @@ function pyWhy(g){if(!g||g.rhy)return;const now=performance.now()/1000;
 function pyWhyLine(g,i,k){const st=g&&g.st;if(!st)return'';const N=j=>j===PME?'あなた':PYS[j].name;
   if(g.id==='coin')return `コイン${g.bs[i].score}枚（拾った${st.got[i]}・落とした${st.lost[i]}）`;
   if(g.id==='grab')return `コイン${g.coins[i]}枚（うばった${st.stole[i]}・うばわれた${st.stolen[i]}）`;
+  if(g.id==='count'&&g.cnt){const d=g.cnt[i]-g.real;return `${g.cnt[i]}羽と数えた（本当は${g.real}羽・${d===0?'ぴったり':(d>0?'+':'')+d}）`}
   if(g.id==='stop10'&&g.stop&&g.stop[i]!=null){const v=g.stop[i];return v>=16?'押さなかった':`${v.toFixed(2)}秒（10秒との差 ${Math.abs(v-10).toFixed(2)}）`}
   if(g.bs&&WHY_CAUSE[g.id]!==undefined||g.bs&&st.ord>0){if(!st.out[i])return k===0?'最後まで残った！':'最後まで残った';const by=st.by[i];
     return `${st.out[i]}番目に脱落：`+(by>=0&&WHY_PUSH[g.id]?`${N(by)}${WHY_PUSH[g.id]}`:(WHY_CAUSE[g.id]||'脱落'))}
@@ -4075,7 +4076,7 @@ TM3.hex={sky:['#5aa9f0','#e3f4ff'],build(s){P3.hx=[];const geo=new THREE.Cylinde
    if(g.t>19.5&&g.t<21.5)popText('床が抜けるのが速くなった！',W/2,top+20,24,'#ff8a5c','#2a1f4a');if(g.t>39.5&&g.t<41.5)popText('さらに速く！',W/2,top+20,24,'#ff5a4a','#2a1f4a')}};
 /* ---------- 10秒ストップ（見えなくなったタイマーを10秒ちょうどで止める） ---------- */
 const PY_STOP={id:'stop10',name:'10秒ストップ',btn:'ストップ',rule:'タイマーがスタートしたら、心の中で数えて10.00秒ちょうどでボタンを押せ！ 3秒をすぎるとタイマーは見えなくなる。10秒にいちばん近い人の勝ち。',ctrl:'ボタン / 画面タップ / スペース',
- make(){const g={id:'stop10',t:-1.2,stop:[null,null,null,null],plan:[0,1,2,3].map(i=>{const P=CPU(i);return 10+(P==='careful'?rand(-.35,.35):P==='greedy'?rand(-.7,.5):rand(-1.6,1.6))}),reveal:0,done:false};return g},
+ make(){const g={id:'stop10',noStop:true,t:-1.2,stop:[null,null,null,null],plan:[0,1,2,3].map(i=>{const P=CPU(i);return 10+(P==='careful'?rand(-.35,.35):P==='greedy'?rand(-.7,.5):rand(-1.6,1.6))}),reveal:0,done:false};return g},
  update(g,dt,inp){g.t+=dt;
    const press=i=>{if(g.t<=0||g.stop[i]!==null||g.done)return;g.stop[i]=g.t;if(i===PME)beep(880,.08,'square',.05);else beep(600,.03,'triangle',.02)};
    if(!g.done){if(inp.act)press(PME);for(const h of HUMX){const I=pIn(h,inp);if(I.act)press(h)}
@@ -4098,6 +4099,52 @@ TM3.stop10={sky:['#1f2a5a','#5a6ab8'],build(s){P3.bloom=.35;const st=p3Mesh(new 
    for(let i=0;i<4;i++){const p=p3Proj((i-1.5)*5.5,6.6,2);if(!p.on)continue;vt(i===PME?'YOU':PYS[i].name,p.x,p.y+46,i===PME?16:13,i===PME?'#fff27a':'#fff');
      const v=g.stop[i];if(v===null){vt('…',p.x,p.y,22,'rgba(255,255,255,.6)')}else if(!g.done||g.reveal<.4+i*.35)popText('ストップ！',p.x,p.y,18,'#ffd23f','#1a2246');
      else{const d=v-10;popText(v>=16?'—':v.toFixed(2),p.x,p.y-6,26,Math.abs(d)<.1?'#ffd23f':'#ffffff','#1a2246');vt(v>=16?'押さなかった':`${d>=0?'+':''}${d.toFixed(2)}秒`,p.x,p.y+20,14,Math.abs(d)<.1?'#ffd23f':d>0?'#ff9f8a':'#8ad0ff')}}}};
+/* ---------- かぞえてポチ（ひよこだけ数える） ---------- */
+const PY_COUNT={id:'count',name:'かぞえてポチ',btn:'ポチ',rule:'目の前を動物たちが走りぬける。黄色いひよこが通ったらボタンを1回押して数えよう。ニセモノ（オレンジのアヒル）もまざってるぞ！ 本当の数にいちばん近い人の勝ち。',ctrl:'ボタン / スペース（ひよこ1羽につき1回）',
+ make(){const g={id:'count',noStop:true,t:-1,cnt:[0,0,0,0],cr:[],ai:[],done:false,rv:0,real:0,endAt:0};let t=.2;
+   while(t<13.5){const grp=Math.random()<.3?2+Math.floor(Math.random()*3):1,sp=7+Math.random()*9+t*.5,dir=Math.random()<.5?1:-1;
+     for(let k=0;k<grp;k++){const typ=Math.random()<.62?0:1;g.cr.push({t0:t+k*(.18+Math.random()*.2),sp,dir,z:-4+Math.random()*7,typ,hop:Math.random()*6});if(typ===0)g.real++}
+     t+=.45+Math.random()*1.1-Math.min(.35,t*.02)}
+   g.endAt=Math.max(...g.cr.map(c=>c.t0+30/c.sp))+.6;
+   for(let i=0;i<4;i++){const P=CPU(i),miss=P==='careful'?.06:P==='greedy'?.1:.2,fp=P==='careful'?.04:P==='greedy'?.15:.2;
+     for(const c of g.cr){const tc=c.t0+15/c.sp+.25+Math.random()*.35;if(c.typ===0&&Math.random()>miss)g.ai.push([tc,i]);if(c.typ===1&&Math.random()<fp)g.ai.push([tc,i])}}
+   g.ai.sort((a,b)=>a[0]-b[0]);return g},
+ update(g,dt,inp){g.t+=dt;
+   if(!g.done){const tap=i=>{if(g.t<0)return;g.cnt[i]++;if(i===PME){beep(700+Math.min(12,g.cnt[i])*30,.04,'square',.04);g.myFx=.25}};
+     if(inp.act)tap(PME);for(const h of HUMX){const I=pIn(h,inp);if(I.act)tap(h)}
+     while(g.ai.length&&g.ai[0][0]<=g.t){const[,i]=g.ai.shift();if(!ISHUM(i))tap(i)}
+     if(g.myFx>0)g.myFx-=dt;
+     if(g.t>=g.endAt){g.done=true;g.rv=0;beep(520,.12)}}
+   else{g.rv+=dt;if(g.rv>5.2)return[0,1,2,3].sort((a,b)=>Math.abs(g.cnt[a]-g.real)-Math.abs(g.cnt[b]-g.real))}
+   return null},
+ draw(g){ctx.fillStyle='#1d2433';ctx.fillRect(0,0,VW,VH);vt('かぞえてポチ',VW/2,40,22,'#fff');if(g.done)vt(`ひよこは ${g.real} 羽`,VW/2,200,30,'#ffd23f')}};
+PY_GAMES.push(PY_COUNT);GCOL.count='#e0a21a';
+function cnPos(c,t){const x=-15*c.dir+(t-c.t0)*c.sp*c.dir;return x}
+TM3.count={sky:['#7cc8ff','#d8f1ff'],build(s){P3.bloom=.25;
+   const gr=p3Mesh(new THREE.BoxGeometry(40,1,14),texMat('grass',8,'#8fd16a'),false,true);gr.position.set(0,-.5,-.5);s.add(gr);
+   const rd=p3Mesh(new THREE.BoxGeometry(40,.06,9.5),p3Mat('#d9c08a'),false,true);rd.position.set(0,.02,-.5);s.add(rd);
+   for(const z of[-5.6,4.6])for(let x=-18;x<=18;x+=3){const f=p3Mesh(new THREE.BoxGeometry(.25,1.2,.25),p3Mat('#ffffff'),true,true);f.position.set(x,.6,z);s.add(f)}
+   const mkC=(typ)=>{const o=new THREE.Group();const col=typ?'#ff8a2a':'#ffe14a';const b=p3Mesh(new THREE.SphereGeometry(.75,18,14),p3Mat(col),true,false);b.scale.set(1,.9,1);b.position.y=.75;o.add(b);
+     const h=p3Mesh(new THREE.SphereGeometry(.5,16,12),p3Mat(col),true,false);h.position.set(.6,1.5,0);o.add(h);
+     const bk=p3Mesh(typ?new THREE.BoxGeometry(.55,.14,.42):new THREE.ConeGeometry(.16,.35,8),p3Mat(typ?'#ffb21a':'#ff7a1a'),false,false);if(typ){bk.position.set(1.15,1.42,0)}else{bk.rotation.z=-Math.PI/2;bk.position.set(1.15,1.48,0)}o.add(bk);
+     for(const z of[-.2,.2]){const e=p3Mesh(new THREE.SphereGeometry(.08,8,6),p3Mat('#1a1a1a'),false,false);e.position.set(.98,1.62,z);o.add(e)}
+     if(typ){const tl=p3Mesh(new THREE.ConeGeometry(.3,.6,8),p3Mat(col),true,false);tl.rotation.z=Math.PI/2+.4;tl.position.set(-.85,1.05,0);o.add(tl)}
+     o.visible=false;s.add(o);return o};
+   P3.cnPool=[[],[]];for(let k=0;k<14;k++){P3.cnPool[0].push(mkC(0));P3.cnPool[1].push(mkC(1))}},
+ sync(y,g,t){tmCam(16,15,[0,.62,.79],[0,0,0]);const used=[0,0];
+   for(const pl of P3.cnPool)for(const o of pl)o.visible=false;
+   for(const c of g.cr){if(g.t<c.t0)continue;const x=cnPos(c,g.t);if(Math.abs(x)>17)continue;const o=P3.cnPool[c.typ][used[c.typ]++];if(!o)continue;o.visible=true;
+     o.position.set(x,Math.abs(Math.sin(g.t*c.sp*.9+c.hop))*.5,c.z);o.rotation.y=c.dir>0?0:Math.PI;o.rotation.z=Math.sin(g.t*14+c.hop)*.12}
+   for(let i=0;i<4;i++){const c=P3.chars[i];if(!c)continue;const b={i,x:240+(i-1.5)*60,y:330,vx:0,vy:0,fx:0,fy:-1,stun:0,out:false,dashT:0,flash:0,fallT:0};
+     const rk=g.done&&g.rv>3.2?[0,1,2,3].sort((a,b2)=>Math.abs(g.cnt[a]-g.real)-Math.abs(g.cnt[b2]-g.real)).indexOf(i):-1;
+     p3SyncChar(c,b,t,{face:Math.PI,cheer:rk===0,squash:rk===3?.12:0,hop:rk===0?Math.abs(Math.sin(t*8))*.8:0});c.position.set((i-1.5)*5,0,8.2)}},
+ overlay(y,g){const top=Math.max(110,H*.15);
+   if(!g.done){if(g.t<0)popText('黄色いひよこだけ数えて！',W/2,top,Math.min(34,W/15),'#ffe14a','#3a2a10');
+     else{popText(`あなたのカウント ${g.cnt[PME]}`,W/2,H-44,g.myFx>0?30:24,'#ffffff','#3a2a10');vt('ニセモノ（オレンジのアヒル）は数えない',W/2,top-30,14,'#ffffff')}}
+   else{const k=Math.min(1,g.rv/1.6),n=Math.round(g.real*k);popText(`ひよこは… ${n} 羽！`,W/2,top,Math.min(44,W/12),'#ffe14a','#3a2a10');
+     if(g.rv>1.8)for(let i=0;i<4;i++){const p=p3Proj((i-1.5)*5,4.2,8.2);if(!p.on)continue;const d=g.cnt[i]-g.real;
+       popText(String(g.cnt[i]),p.x,p.y-12,28,d===0?'#ffd23f':'#ffffff','#2a2030');vt(d===0?'ぴったり！':`${d>0?'+':''}${d}`,p.x,p.y+14,14,d===0?'#ffd23f':d>0?'#ff9f8a':'#8ad0ff')}}
+   for(let i=0;i<4;i++){const p=p3Proj((i-1.5)*5,3.2,8.2);if(p.on)vt(i===PME?'YOU':PYS[i].name,p.x,p.y+40,i===PME?16:13,i===PME?'#fff27a':'#fff')}}};
 function verBanner(on,newer){let el=document.getElementById('verBan');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='verBan';(document.body||document.documentElement).appendChild(el)}
   el.innerHTML=(newer?'新しい版が出ています。':'なかまと版が違います。')+'<b>みんな</b>再読み込みしてね <button type="button">再読み込み</button>';el.querySelector('button').onclick=()=>{try{const u=new URL(location.href);u.searchParams.set('_',Date.now().toString(36));if(NET.role==='guest'&&NET.code)u.searchParams.set('room',NET.code);location.href=u.toString()}catch(_){location.reload()}}}
 function verCheckRemote(){try{if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/NET_VER='([^']+)'/);if(m&&m[1]!==NET_VER)verBanner(true,true)}).catch(()=>{})}catch(_){}}
