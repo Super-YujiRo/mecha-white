@@ -2303,9 +2303,10 @@ let NOISE=null;
 function rClock(){return AC?AC.currentTime:performance.now()/1000}
 function rEnsureAC(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function rNoise(){if(NOISE||!AC)return NOISE;const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE=b;return b}
-function rKick(at,v=.25){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,at);o.frequency.exponentialRampToValueAtTime(45,at+.12);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.18);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+.2)}catch(e){}}
-function rHat(at,v=.035){if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.05);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+.06)}catch(e){}}
-function rTone(at,f,d,type='triangle',v=.12,pan=0){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,at);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);let n=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}o.connect(g);n.connect(AC.destination);o.start(at);o.stop(at+d+.02)}catch(e){}}
+let R_MUSV=1;
+function rKick(at,v=.25){v*=R_MUSV;if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,at);o.frequency.exponentialRampToValueAtTime(45,at+.12);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.18);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+.2)}catch(e){}}
+function rHat(at,v=.035){v*=R_MUSV;if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.05);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+.06)}catch(e){}}
+function rTone(at,f,d,type='triangle',v=.12,pan=0){v*=R_MUSV;if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,at);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);let n=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}o.connect(g);n.connect(AC.destination);o.start(at);o.stop(at+d+.02)}catch(e){}}
 function rDrum(at,who){const pan=[-.6,-.2,.2,.6][who]||0;rTone(at,who===PME?190:170,.14,'sine',who===PME?.28:.08,pan);if(AC)try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(who===PME?.12:.04,at);g.gain.exponentialRampToValueAtTime(.0001,at+.06);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+.07)}catch(e){}}
 const R_PAT=[[0,1,2,3],[0,2,3],[0,1,2],[0,1.5,2,3],[0,.5,1,2],[0,1,1.5,2.5,3],[0,.5,1.5,2,3]];
 const PY_RHYTHM={id:'rhythm',name:'リズム行進',btn:'ドン！',rule:'太鼓が「ドン・ドン・ドドン」とお手本をたたいたら、次の小節で同じリズムをまねしてタップ。ピッタリなら2点、ちょっとズレたら1点。',ctrl:'タップ / ドンボタン / スペース（リズムに合わせて）',
@@ -2361,10 +2362,10 @@ function rgUpdate(g,dt,inp,def){g.t+=dt;if(!g.ready)rgStart(g,def);const now=rCl
   if(now>=g.end+.5)return[0,1,2,3].sort((a,b)=>g.pts[b]-g.pts[a]);return null}
 function rgDraw2D(g,title){ctx.fillStyle='#2a1f4a';ctx.fillRect(0,0,VW,VH);vt(title,VW/2,60,30,'#fff');for(let i=0;i<4;i++){const x=72+i*112;const b={i,x,y:260,r:20,stun:0,out:false,dashT:0,flash:0,fx:0,fy:-1};pyDrawBody(b,1);vt(String(g.pts[i]),x,320,16,'#fff27a',null)}}
 /* 声っぽい合図 */
-function rVoice(at,f1,f2,d,v=.16){if(!AC)return;try{const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f1,at);o.frequency.linearRampToValueAtTime(f2,at+d);o2.frequency.setValueAtTime(f1*1.5,at);o2.frequency.linearRampToValueAtTime(f2*1.5,at+d);
+function rVoice(at,f1,f2,d,v=.16){v*=R_MUSV;if(!AC)return;try{const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f1,at);o.frequency.linearRampToValueAtTime(f2,at+d);o2.frequency.setValueAtTime(f1*1.5,at);o2.frequency.linearRampToValueAtTime(f2*1.5,at+d);
   fl.type='bandpass';fl.frequency.value=1100;fl.Q.value=2;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(AC.destination);o.start(at);o2.start(at);o.stop(at+d+.02);o2.stop(at+d+.02)}catch(e){}}
-function rWhoosh(at,d,v=.08,f0=800,f1=3000){if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();s.loop=true;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(f1,at+d);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+d*.5);g.gain.exponentialRampToValueAtTime(.0001,at+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+d+.02)}catch(e){}}
-function rBass(at,f,d,v=.1){rTone(at,f,d,'triangle',v)}
+function rWhoosh(at,d,v=.08,f0=800,f1=3000){v*=R_MUSV;if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();s.loop=true;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(f1,at+d);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+d*.5);g.gain.exponentialRampToValueAtTime(.0001,at+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+d+.02)}catch(e){}}
+function rBass(at,f,d,v=.1){v*=R_MUSV;rTone(at,f,d,'triangle',v)}
 
 /* --- もちつき --- */
 const PY_MOCHI={id:'mochi',rhythm:true,name:'もちつき',btn:'ペッタン',bpm:112,rule:'合いの手の「ハイ！」が聞こえたら、ちょうど1拍後に杵でペッタン。「ハイハイ」は2回続けて。',ctrl:'タップ / ボタン / スペース（「ハイ！」の1拍後）',
@@ -2797,7 +2798,7 @@ function rSetOfs(v){R_OFS=Math.max(-200,Math.min(200,v));try{localStorage.setIte
 /* 押した瞬間を「耳に届いている音の時刻」に合わせる（出力遅延の補正つき） */
 function rTapTime(e){let t=null;try{if(AC&&AC.getOutputTimestamp&&e&&e.timeStamp){const ts=AC.getOutputTimestamp();if(ts&&ts.contextTime>0&&ts.performanceTime>0)t=ts.contextTime+(e.timeStamp-ts.performanceTime)/1000}}catch(_){}
   const now=rClock();if(t==null||!isFinite(t)||t>now+.05||t<now-.6)t=now-((AC&&(AC.outputLatency||AC.baseLatency))||0);return t-R_OFS/1000}
-function rSnare(at,v=.06){if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();f.type='bandpass';f.frequency.value=1900;f.Q.value=.8;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.13);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+.14)}catch(e){}rTone(at,190,.06,'triangle',v*.8)}
+function rSnare(at,v=.06){v*=R_MUSV;if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();f.type='bandpass';f.frequency.value=1900;f.Q.value=.8;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+.13);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+.14)}catch(e){}rTone(at,190,.06,'triangle',v*.8)}
 function rCrash(at,v=.07){if(!AC)return;try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rNoise();s.loop=true;f.type='highpass';f.frequency.value=5000;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+1.4);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(at);s.stop(at+1.45)}catch(e){}}
 /* 曲：ドラム＋ベース＋コード＋メロディ。小節が進むと楽器が増え、最後の一打でジャーン */
 const R_STY={
@@ -2860,6 +2861,8 @@ PY_PONG.compose=function(g){return rgPhrases(g,PONG_LIB,[['rally'],['rally2','ra
 PY_KARATE.compose=function(g){return rgPhrases(g,KARATE_LIB,[['basic'],['quick','basic'],['melon'],['double'],['off'],['triple'],['off','double'],['final']],'tile')};
 PY_MOCHI.cueSound=function(e,at){const k=e.kind;if(k==='long')rVoice(at,460,780,.42,.18);else if(k==='off')rVoice(at,760,980,.08,.2);else if(k==='tri')rVoice(at,640,760,.06,.15);else if(k==='dbl')rVoice(at,600,760,.09,.16);else rVoice(at,520,700,.12,.18)};
 PY_MOCHI.beatSound=function(at,b,g){rMusic(at,b,g,'mochi')};
+/* 合図の音を聞き取りやすく：曲は小さめ、合図の音は大きめ */
+const _rMusicV=rMusic;rMusic=function(){R_MUSV=.5;try{return _rMusicV.apply(null,arguments)}finally{R_MUSV=1}};
 PY_PONG.beatSound=function(at,b,g){rMusic(at,b,g,'pong')};
 PY_KARATE.beatSound=function(at,b,g){rMusic(at,b,g,'karate')};
 PY_MOCHI.rule='合いの手の「ハイ！」の1拍あとに杵でペッタン。「ハイハイ」は2回、「ハ〜イ」は2拍あと、「ハッ！」は裏拍、「ハイハイハイ」は3連。新しい合図が出る前に画面で説明が出るよ。';
@@ -2928,8 +2931,8 @@ PY_PONG.rule='球が「ポン」と飛んで、台で「ポン」とはねて、
 PY_KARATE.rule='「ヒュッ」と投げられた瓦やツボを、1拍あとにパンチ。スイカの「ヒュ〜ン」は2拍あと。音がだんだん高くなって、届く瞬間がわかるよ。';
 PY_RHYTHM.rule='太鼓のお手本を聞いたら、次の小節で同じリズムをまねしてタップ。最初の1回はおてほん、2回目は練習（点なし）。';
 /* 合図の音：曲にまぎれない音色。届く瞬間が耳でわかるように */
-function rClap(at,v=.16){if(!AC)return;try{for(let k=0;k<3;k++){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=at+k*.008;s.buffer=rNoise();f.type='bandpass';f.frequency.value=1300;f.Q.value=1.4;g.gain.setValueAtTime(v*(k===2?1:.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+(k===2?.12:.02));s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+.13)}}catch(e){}}
-function rRise(at,d,f0,f1,v=.09,type='sine'){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+d*.85);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.02)}catch(e){}}
+function rClap(at,v=.16){v*=R_MUSV;if(!AC)return;try{for(let k=0;k<3;k++){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=at+k*.008;s.buffer=rNoise();f.type='bandpass';f.frequency.value=1300;f.Q.value=1.4;g.gain.setValueAtTime(v*(k===2?1:.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+(k===2?.12:.02));s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+.13)}}catch(e){}}
+function rRise(at,d,f0,f1,v=.09,type='sine'){v*=R_MUSV;if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+d*.85);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.02)}catch(e){}}
 PY_MOCHI.cueSound=function(e,at){rClap(at,.15);rVoice(at,e.kind==='dbl'?640:560,e.kind==='dbl'?760:700,.09,.13)};
 PY_PONG.cueSound=function(e,at){const d=e.t-at;if(e.kind==='lob'){rTone(at,660,.35,'sine',.16);rTone(at,990,.25,'sine',.05)}else{rTone(at,1046,.07,'sine',.18);rTone(at,2093,.03,'sine',.04)}
   const mid=at+d/2;rTone(mid,1568,.04,'triangle',.12);rTone(mid,392,.05,'sine',.08)};
@@ -2985,9 +2988,12 @@ function rgSegNow(g){if(!g.segs||g.beat==null)return null;const rb=g.beat-g.lead
 rgOverlayExtra=function(y,g){const now=rVis(),top=Math.max(110,H*.15);
   for(const who of[PME,...HUMX]){if(who<0)continue;const hp=rgHitPt(g,who),p=p3Proj(hp[0],hp[1],hp[2]);if(!p.on)continue;const mine=who===PME;
     ctx.save();ctx.globalAlpha=mine?.22:.12;ctx.fillStyle=mine?'#fff27a':'#7fd0ff';ctx.beginPath();ctx.ellipse(p.x,p.y,mine?34:26,mine?34:26,0,0,TAU);ctx.fill();ctx.restore();
+    let near=null;for(const e of g.exp){const c0=e.cueT!=null?e.cueT:e.t-g.spb;if(now<c0||now>e.t+.12)continue;if(e.m[who]&&!e.demo)continue;if(!near||e.t<near.t)near=e}
+    if(mine){const R=26,hot=near&&Math.abs(near.t-now)<.09;ctx.save();ctx.lineWidth=4;ctx.strokeStyle=hot?'#fff27a':'rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(p.x,p.y,R,0,TAU);ctx.stroke();
+      if(hot){ctx.fillStyle='rgba(255,242,122,.45)';ctx.fill();popText(near.demo?'お手本':'いま！',p.x,p.y-R-20,22,'#fff27a','#2a1f4a')}ctx.restore()}
     for(const e of g.exp){const c0=e.cueT!=null?e.cueT:e.t-g.spb;if(now<c0||now>e.t+.12)continue;if(e.m[who]&&!e.demo)continue;
-      const k=Math.max(0,(e.t-now)/(e.t-c0)),r=(mine?18:14)+k*(mine?70:46);const col=e.demo?'#7fd0ff':e.kind==='lob'||e.kind==='melon'||e.kind==='dbl'?'#ff9f43':'#ffffff';
-      ctx.save();ctx.globalAlpha=(mine?1:.55)*(now>e.t?Math.max(0,1-(now-e.t)/.12):Math.min(1,(1-k)*2+.25));ctx.strokeStyle=col;ctx.lineWidth=mine?5:3;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();
+      const k=Math.max(0,(e.t-now)/(e.t-c0)),r=(mine?26:14)+k*(mine?110:46);const col=e.demo?'#7fd0ff':e.kind==='lob'||e.kind==='melon'||e.kind==='dbl'?'#ff9f43':'#ffffff';
+      ctx.save();ctx.globalAlpha=(mine?(e===near?1:.4):.55)*(now>e.t?Math.max(0,1-(now-e.t)/.12):Math.min(1,(1-k)*2+.25));ctx.strokeStyle=col;ctx.lineWidth=mine?5:3;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();
       if(k<.12){ctx.fillStyle=col;ctx.globalAlpha*=.35;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill()}ctx.restore()}}
   const sg=rgSegNow(g);if(sg){const s=sg.s,show=s.kind!=='main'||(sg.k<.3&&s.b0===g.songB);if(show){const col=s.kind==='demo'?'#3f7de0':s.kind==='prac'?'#2f9a7f':'#e2493b';const w=Math.min(W*.9,460),yy=top-34;
       rr(W/2-w/2,yy-20,w,s.sub?58:40,20,'rgba(255,255,255,.94)');popText(s.label,W/2,yy+1,20,col,'#ffffff');if(s.sub)vt(s.sub,W/2,yy+26,13,'#3a3f55',null,'"M PLUS Rounded 1c",sans-serif')}}
@@ -4029,6 +4035,7 @@ function netPanel(){const y=Y,el=$('#pmenu'),eye=$('#pmEye'),ti=$('#pmTitle'),bd
   const go=document.createElement('button');go.type='button';go.className='pm-go';go.textContent='入る';go.addEventListener('click',()=>netJoin(inp.value));inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin(inp.value)});j.appendChild(inp);j.appendChild(go);g.appendChild(j);
   if(NET.err)mk('p','pm-err',NET.err);
   const row=mk('div','pm-row');btn('pm-sub','もどる',()=>{netClose();y.ph='menu';pmShow()},row)}
+for(const G of[PY_PONG,PY_MOCHI,PY_KARATE,PY_RHYTHM])if(G&&G.cueSound&&!G._cueV){const f=G.cueSound;G.cueSound=function(){R_MUSV=1.7;try{return f.apply(this,arguments)}finally{R_MUSV=1}};G._cueV=1}
 function verBanner(on,newer){let el=document.getElementById('verBan');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='verBan';(document.body||document.documentElement).appendChild(el)}
   el.innerHTML=(newer?'新しい版が出ています。':'なかまと版が違います。')+'<b>みんな</b>再読み込みしてね <button type="button">再読み込み</button>';el.querySelector('button').onclick=()=>{try{const u=new URL(location.href);u.searchParams.set('_',Date.now().toString(36));if(NET.role==='guest'&&NET.code)u.searchParams.set('room',NET.code);location.href=u.toString()}catch(_){location.reload()}}}
 function verCheckRemote(){try{if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/NET_VER='([^']+)'/);if(m&&m[1]!==NET_VER)verBanner(true,true)}).catch(()=>{})}catch(_){}}
