@@ -4507,7 +4507,7 @@ function trRigid(m){m.updateMatrixWorld(true);m.traverse(o=>{if(!o.isSkinnedMesh
 function trLoad(){if(TR.on||!P3.ok||typeof THREE.GLTFLoader==='undefined'||typeof THREE.SkeletonUtils==='undefined')return;TR.on=true;const L=new THREE.GLTFLoader();
   const ld=u=>new Promise((ok,ng)=>L.load(u,ok,undefined,ng));
   ld('models/ch_anim.glb').then(A=>{TR.src=A.scene;TR.clips=A.animations;return Promise.all(LOOKS.map((lk,k)=>ld(`models/ch_${lk.id}.glb`).then(g=>{const m=g.scene;
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mt=o.material;if(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true}mt.metalness=0;mt.roughness=.7;mt.needsUpdate=true}}});
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mt=o.material;if(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;mt.emissiveMap=mt.map;mt.emissive=new THREE.Color(0xffffff);mt.emissiveIntensity=.42}mt.metalness=0;mt.roughness=.75;mt.envMapIntensity=0;mt.needsUpdate=true}}});
     if(k>0)try{trRigid(m)}catch(e){}m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);TR.m[k]=m;TR.h[k]=Math.max(.01,bb.max.y-bb.min.y);TR.cl[k]=trRetarget(TR.clips,TR.src,m,k>0)})))})
   .then(()=>{TR.ready=true;P3.gid=null;P3.lobbyMe=-1;trThumbs();if(Y&&Y.ph==='chars')pmShow()}).catch(()=>{TR.on=false;TR.fail=(TR.fail||0)+1;if(TR.fail>2)TR.on=true})}
 setInterval(()=>{try{if(Y)trLoad()}catch(e){}},500);
