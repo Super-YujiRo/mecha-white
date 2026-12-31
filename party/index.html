@@ -318,6 +318,17 @@ a.mode{color:inherit;text-decoration:none;align-content:start}
 #actBtn{background:#ff4f5e!important;border:5px solid #fff!important;box-shadow:0 0 0 4px #3a2a6a,0 7px 0 4px #3a2a6a!important;-webkit-text-stroke:4px #3a2a6a;paint-order:stroke fill;text-shadow:none!important}
 #actBtn:active{box-shadow:0 0 0 4px #3a2a6a,0 2px 0 4px #3a2a6a!important}
 #prQuit{border:4px solid #fff!important;box-shadow:0 0 0 3px #3a2a6a,0 6px 0 3px #3a2a6a!important;color:#3a2a6a!important}
+/* ワイド画面：中央の舞台幅に寄せる */
+@media (min-aspect-ratio:1/1){
+#pmenu.fgfull{padding-right:max(3vw,calc((100vw - 1500px)/2 + 24px))!important;padding-left:max(3vw,calc((100vw - 1500px)/2 + 24px))!important}
+#pmenu.fgfull .pm-sheet{max-width:clamp(380px,46vh,560px)!important;width:clamp(380px,46vh,560px)!important}
+#pmenu.fgfull .pm-card.mode{height:clamp(60px,9vh,92px)!important;padding-left:clamp(70px,10vh,100px)!important}
+#pmenu.fgfull .pm-card.mode b{font-size:clamp(22px,3.4vh,34px)!important}
+#pmenu.fgfull .pm-card.mode .ic{width:clamp(42px,6.4vh,62px);height:clamp(42px,6.4vh,62px);margin-top:calc(clamp(42px,6.4vh,62px)/-2)}
+#pmenu.fgfull .pm-grid{gap:clamp(12px,1.8vh,20px)!important}
+#pmLogo{left:max(3vw,calc((100vw - 1500px)/2 + 24px))!important;top:clamp(60px,9vh,110px)}
+#pmLogo .t{font-size:clamp(30px,7vh,76px)}#pmLogo .s{font-size:clamp(16px,3.2vh,34px)}
+}
 </style>
 
 <canvas id="cv" aria-label="ゲーム画面"></canvas>
@@ -3046,7 +3057,7 @@ function rStatsLine(y,g){const S=g.rs&&g.rs[PME];if(!S)return;const n=g.exp.leng
 /* メニューに判定タイミングの調整 */
 const _rPmShow=pmShow;pmShow=function(){_rPmShow();const y=Y;if(!y||y.ph!=='menu'||(NET.role==='guest'&&NET.on))return;const bd=$('#pmBody');if(!bd||bd.querySelector('.rofs'))return;
   const row=document.createElement('div');row.className='rofs';
-  const lab=document.createElement('span');const upd=()=>{lab.innerHTML=`リズム判定の調整　<b>${R_OFS>0?'+':''}${R_OFS}ms</b>　<small>${R_OFS===0?'（ふつう）':R_OFS>0?'（おそめに押しても合う）':'（はやめに押しても合う）'}</small>`};
+  const lab=document.createElement('span');const upd=()=>{lab.innerHTML=`リズム判定の調整　<b>${R_OFS>0?'+':''}${Math.round(R_OFS)}ms</b>　<small>${R_OFS===0?'（ふつう）':R_OFS>0?'（おそめに押しても合う）':'（はやめに押しても合う）'}</small>`};
   const mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>{rSetOfs(d===0?0:R_OFS+d);upd();beep(d>0?880:d<0?660:520,.04)});return b};
   row.appendChild(mk('−',-10));row.appendChild(lab);row.appendChild(mk('＋',10));row.appendChild(mk('0',0));upd();bd.appendChild(row)};
 
