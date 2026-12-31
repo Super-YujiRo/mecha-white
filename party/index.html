@@ -366,6 +366,18 @@ a.mode{color:inherit;text-decoration:none;align-content:start}
 #pmBody .pm-grid.seven .pm-card.look:not(.on){background:#ece6fb!important}
 #pmBody .pm-grid.seven .pm-card.look.on{background:var(--cc)!important}
 #pmBody .pm-grid.seven .pm-card.look.on b{color:#fff!important;text-shadow:0 2px 0 #3a2a6a,0 0 3px #3a2a6a}
+
+/* 操作ガイド（いま押すボタン） */
+#keyGuide{position:fixed;left:16px;bottom:16px;z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none;transform-origin:left bottom;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#keyGuide[hidden]{display:none}
+#keyGuide .kg{display:flex;align-items:center;gap:6px;background:rgba(43,30,90,.86);border:3px solid #fff;box-shadow:0 0 0 3px #3a2a6a;border-radius:999px;padding:5px 14px 5px 7px;color:#fff;font:800 15px "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
+#keyGuide kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:8px;background:#fff;color:#3a2a6a;font:900 14px "M PLUS Rounded 1c",sans-serif;box-shadow:inset 0 -4px 0 #cfc6ee;border:2px solid #3a2a6a}
+#keyGuide kbd.wide{min-width:74px}
+#keyGuide .or{opacity:.7;font-size:12px}
+#keyGuide.big{transform:scale(1.35)}
+#keyGuide.big .kg.main{animation:kgp .6s ease-in-out infinite alternate}
+@keyframes kgp{to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#keyGuide.big .kg.main{animation:none}}
 </style>
 
 <canvas id="cv" aria-label="ゲーム画面"></canvas>
@@ -4631,6 +4643,25 @@ function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid
   c.ny=p3Proj(c.position.x,c.position.y,c.position.z).y}
 const _lookLobby=p3SyncLobby;p3SyncLobby=function(y,t){_lookLobby(y,t);try{lookShowSync(y,t)}catch(e){}};
 try{for(const k of['rhythm','mochi','pong','karate'])if(RULEX[k])RULEX[k].tip='8コンボでフィーバー！ 続くあいだずっと+1点。'}catch(e){}
+/* 操作ガイド：ゲーム中、いまどのボタンを押すかを左下に出す */
+(()=>{const el=document.createElement('div');el.id='keyGuide';el.hidden=true;document.body.appendChild(el);let key='';
+  const MASH={balloon:'リズムよく押す',pizza:'連打（熱くなったら休む）',handcar:'連打（カーブ前は止める）',tug:'連打',daruma:'連打で進む・「だ！」で止める'};
+  const TAP={draw:'「！」が出たら押す',stop10:'10秒ちょうどで押す',count:'柴犬が通ったら押す',rhythm:'リズムに合わせて押す',mochi:'「ハイ！」の1拍あとに押す',pong:'球が届いた瞬間に押す',karate:'目の前に来た瞬間に押す'};
+  const K=(t,w)=>`<kbd${w?' class="wide"':''}>${t}</kbd>`,OR='<span class="or">か</span>';
+  const build=(id,G,touch)=>{const R=[];const b=G.btn||'';
+    if(MASH[id])R.push(touch?[K('ボタン',1),MASH[id]]:[K('スペース',1)+OR+K('クリック',1),MASH[id]]);
+    else if(TAP[id])R.push(touch?[K('タップ',1),TAP[id]]:[K('スペース',1)+OR+K('クリック',1),TAP[id]]);
+    else if(id==='flag')R.push(...(touch?[[K('左',1),'赤'],[K('右',1),'白']]:[[K('←'),'赤の旗'],[K('→'),'白の旗']]));
+    else if(id==='look')R.push(touch?[K('上下左右をタップ',1),'向きを選ぶ']:[K('↑')+K('↓')+K('←')+K('→'),'向きを選ぶ']);
+    else if(id==='pk')R.push(touch?[K('左・中・右をタップ',1),'コースを選ぶ']:[K('←')+K('↓')+K('→'),'左・まん中・右']);
+    else if(id==='bomb')R.push(...(touch?[[K('タップ',1),'ボタンを選ぶ'],[K('パス',1),'1回だけ']]:[[K('クリック',1),'ボタンを選ぶ'],[K('P'),'パス（1回だけ）']]));
+    else if(id==='bobsled')R.push(touch?[K('ドラッグ',1),'左右にかたむける']:[K('←')+K('→'),'左右にかたむける']);
+    else{R.push(touch?[K('ドラッグ',1),id==='butter'?'ナイフを動かす':'移動']:[K('W')+K('A')+K('S')+K('D'),id==='butter'?'ナイフを動かす':'移動']);if(b)R.push(touch?[K('右下ボタン',1),b]:[K('スペース',1),b])}
+    return R.map((r,i)=>`<div class="kg${i===0?' main':''}">${r[0]}<span>${r[1]}</span></div>`).join('')};
+  setInterval(()=>{try{const y=Y,on=y&&y.g&&(y.ph==='play'||y.ph==='count'||y.ph==='stop')&&y.list&&y.list[y.gi];if(!on){if(!el.hidden)el.hidden=true;key='';return}
+    const G=y.list[y.gi],id=G.id,touch=matchMedia('(pointer:coarse)').matches,k2=id+touch;if(k2!==key){key=k2;el.innerHTML=build(id,G,touch);y._kgT=performance.now()}
+    el.hidden=false;el.classList.toggle('big',performance.now()-(y._kgT||0)<4500)}catch(e){}},120)})();
+
 })();
 </script>
 
