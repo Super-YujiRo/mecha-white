@@ -267,12 +267,6 @@ a.mode{color:inherit;text-decoration:none;align-content:start}
         <span>4人の中からキャラを選んで、CPU3人とミニゲームで勝負。全30種類。2対2・1対3の「チームバトル」、ランダム5本の「ランダムバトル」、リズムゲームだけの「リズムバトル」、好きな1本を選ぶモードがある。友達とオンラインで最大4人まで遊べる。</span>
         <em>3Dモデル：Kenney・KayKit（CC0）</em>
       </button>
-      <a class="mode" href="https://super-yujiro.github.io/net-linkers/" target="_blank" rel="noopener">
-        <div class="ext nl">LINK DIVERS</div>
-        <b>リンクダイバーズ</b>
-        <span>浜松の街を舞台に、レオとモリーがネットの世界へプラグインして戦うエグゼ風の2人協力アクション。チップを組んでバスターで戦う。</span>
-        <em>別ページで開く ↗</em>
-      </a>
       <a class="mode" href="https://super-yujiro.github.io/mecha-white/" target="_blank" rel="noopener">
         <div class="ext mw">めちゃホワイト</div>
         <b>めちゃホワイト</b>
@@ -285,12 +279,6 @@ a.mode{color:inherit;text-decoration:none;align-content:start}
         <span>ミートカーソルで打って、球種とコースを選んで投げる野球ゲーム。選手を育てる「サクセス」もある。友達とオンラインで対戦できる。</span>
         <em>別ページで開く ↗</em>
       </a>
-      <div class="mode soon">
-        <div class="ext hs">How to Summer</div>
-        <b>How to Summer</b>
-        <span>じいちゃんの冒険ノートを手に、夏休みの虫取り・釣りを銃と網で。エリアのヌシを倒して次へ進む、友達との協力ゲーム。</span>
-        <em>Unity版・開発中（ブラウザでは遊べません）</em>
-      </div>
     <p class="how">右上の「一時停止」「✕ やめる」でいつでも中断できます。</p>
   </div>
 </div>
@@ -2148,8 +2136,8 @@ function pyWhyLine(g,i,k){const st=g&&g.st;if(!st)return'';const N=j=>j===PME?'�
     return `${st.out[i]}番目に脱落：`+(by>=0&&WHY_PUSH[g.id]?`${N(by)}${WHY_PUSH[g.id]}`:(WHY_CAUSE[g.id]||'脱落'))}
   return''}
 function pyWhyDraw(g,lab){const st=g&&g.st;if(!st||!g.bs)return;
-  for(const p of st.pops){const b=g.bs[p.i];if(!b||b.out)continue;const k=p.t/1.1;ctx.globalAlpha=Math.min(1,(1-k)*2.5);lab(p.txt,b,(p.i===PME?7.6:7)+k*2.2,p.i===PME?26:20,p.col);ctx.globalAlpha=1}
-  st.feed.forEach((f,n)=>{const a=Math.min(1,(2.6-f.t)*2.5,f.t*8);ctx.globalAlpha=a;const y0=Math.max(130,H*.17)+n*30;const w=Math.min(W-40,ctx.measureText?Math.max(220,f.txt.length*17+40):300);
+  if(g.id!=='grab')for(const p of st.pops){const b=g.bs[p.i];if(!b||b.out)continue;const k=p.t/1.1;ctx.globalAlpha=Math.min(1,(1-k)*2.5);lab(p.txt,b,(p.i===PME?7.6:7)+k*2.2,p.i===PME?26:20,p.col);ctx.globalAlpha=1}
+  if(0)st.feed.forEach((f,n)=>{const a=Math.min(1,(2.6-f.t)*2.5,f.t*8);ctx.globalAlpha=a;const y0=Math.max(130,H*.17)+n*30;const w=Math.min(W-40,ctx.measureText?Math.max(220,f.txt.length*17+40):300);
     rr(W/2-w/2,y0-14,w,28,14,'rgba(27,33,64,.88)');if(f.me){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(W/2-w/2,y0-14,w,28,14);ctx.stroke()}vt(f.txt,W/2,y0,14,f.me?'#ffd23f':'#fff',null);ctx.globalAlpha=1})}
 function p3Clouds(s){const cl=[];for(let k=0;k<7;k++){const g=new THREE.Group();const n=4+Math.floor(Math.random()*3);for(let j=0;j<n;j++){const m=p3Mesh(new THREE.SphereGeometry(rand(1.6,2.8),14,10),p3Mat('#ffffff'),false);m.position.set(j*2.2-n,rand(-.5,.8),rand(-1,1));g.add(m)}
   g.position.set(rand(-60,60),rand(16,26),rand(-70,-35));g.spd=rand(.4,1);s.add(g);cl.push(g)}return cl}
@@ -2546,9 +2534,9 @@ function p3Build3(gid,s){
     for(const sx of[-1,1]){const e=p3Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:'#ffffff'}),false);e.scale.y=1.5;e.position.set(sx*.3,.15,.82);bomb.add(e)}
     s.add(bomb);P3.bomb=bomb;P3.spark=spark;const ex=p3Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:'#ff8a3d',transparent:true}),false);ex.visible=false;s.add(ex);P3.ex=ex;
     p3Bunting(s,[[-17,-14],[0,-19],[17,-14]],7);p3Pole(s,-17,-14,7,'#ffffff');p3Pole(s,17,-14,7,'#ffffff');p3Pole(s,0,-19,8,'#ffffff')}
-  if(gid==='snow'){s.add(new THREE.AmbientLight('#dfefff',.15));
-    const sl=p3Mesh(new THREE.BoxGeometry(42,1,34),[p3Mat('#9fbde0'),p3Mat('#9fbde0'),texMat('snow',6,'#a9c2e4'),p3Mat('#9fbde0'),p3Mat('#9fbde0'),p3Mat('#9fbde0')],false,true);sl.position.set(0,-.5,-.5);s.add(sl);
-    for(let k=0;k<6;k++){const tr=p3Mesh(new THREE.PlaneGeometry(.5,33),p3Mat('#d2e1f2'),false,true);tr.rotation.x=-Math.PI/2;tr.position.set(-15+k*6,.02,-.5);s.add(tr)}
+  if(gid==='snow'){P3.bloom=.06;s.add(new THREE.AmbientLight('#dfefff',.15));
+    const sl=p3Mesh(new THREE.BoxGeometry(42,1,34),[p3Mat('#6f8fc4'),p3Mat('#6f8fc4'),texMat('snow',6,'#7fa2d8'),p3Mat('#6f8fc4'),p3Mat('#6f8fc4'),p3Mat('#6f8fc4')],false,true);sl.position.set(0,-.5,-.5);s.add(sl);
+    for(let k=0;k<6;k++){const tr=p3Mesh(new THREE.PlaneGeometry(.5,33),p3Mat('#b4cbee'),false,true);tr.rotation.x=-Math.PI/2;tr.position.set(-15+k*6,.02,-.5);s.add(tr)}
     const top=p3Mesh(new THREE.BoxGeometry(42,3,4),p3Mat('#ffffff'),true,true);top.position.set(0,1,-18);s.add(top);
     for(const sx of[-1,1]){const w=p3Mesh(new THREE.BoxGeometry(1.2,2,34),p3Mat('#8fb6dd'),true,true);w.position.set(sx*20.6,.6,-.5);s.add(w)}
     for(let k=0;k<8;k++){const tr=new THREE.Group();const c=p3Mesh(new THREE.ConeGeometry(1.6,4,10),p3Mat('#3f7a5a'));c.position.y=2.4;tr.add(c);const cs=p3Mesh(new THREE.ConeGeometry(1.15,1.4,10),p3Mat('#ffffff'));cs.position.y=4.1;tr.add(cs);tr.position.set((k%2?1:-1)*rand(23,30),0,rand(-18,14));s.add(tr)}
@@ -2638,7 +2626,7 @@ function p3CharProc(i){
     const mk=p3Mesh(new THREE.OctahedronGeometry(.34),p3Mat('#ffd23f',{gloss:1,e:'#806000',ei:.5}),false);mk.scale.set(1,1.4,1);mk.position.y=3.9;g.add(mk);g.marker=mk}
   const stars=new THREE.Group();for(let k=0;k<3;k++)stars.add(p3Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshBasicMaterial({color:'#fff27a'}),false));stars.position.y=2.9;stars.visible=false;g.add(stars);g.stars=stars;
   g.body=body;g.idx=i;g.scale.setScalar(1.35);return g}
-Object.assign(SKY,{sumo:['#3f9ef0','#cfefff'],coin:['#4fb8f5','#e6fbff'],tile:['#8a7bf0','#ffd9f2'],bar:['#ff8a5c','#ffe6b0'],lobby:['#4fb3f5','#fff3d6'],podium:['#ff9d5c','#fff1b8'],hot:['#ff6f61','#ffe0a8'],snow:['#7fb7ef','#f2f8ff'],balloon:['#2a3a7a','#7a5ab8'],flag:['#4fb8f5','#e9fff0']});
+Object.assign(SKY,{sumo:['#3f9ef0','#cfefff'],coin:['#4fb8f5','#e6fbff'],tile:['#8a7bf0','#ffd9f2'],bar:['#ff8a5c','#ffe6b0'],lobby:['#4fb3f5','#fff3d6'],podium:['#ff9d5c','#fff1b8'],hot:['#ff6f61','#ffe0a8'],snow:['#4f86d6','#bcd4f0'],balloon:['#2a3a7a','#7a5ab8'],flag:['#4fb8f5','#e9fff0']});
 const _p3BuildV1=p3Build;
 p3Build=function(gid){P3.floaters=[];
   if(gid==='mochi'||gid==='pong'||gid==='karate'){p3Clear();P3.gid=gid;const s=p3Base('#2a1f5a');const chars=[0,1,2,3].map(p3Char);({mochi:p3BuildMochi,pong:p3BuildPong,karate:p3BuildKarate})[gid](s);chars.forEach(c=>s.add(c));P3.chars=chars;P3.scene=s;P3.clouds=[];return}
@@ -2778,7 +2766,7 @@ const WORLD={sumo:{gy:-7,theme:'sea'},coin:{gy:-6.5,theme:'park'},tile:{gy:-10,t
   rhythm:{gy:-1.2,theme:'night'},mochi:{gy:-1.2,theme:'town'},pong:{gy:-1.2,theme:'park'},karate:{gy:-1.2,theme:'night'}};
 function p3World(s,gid){const W0=WORLD[gid];if(!W0)return;const gy=W0.gy,th=W0.theme;
   const sky=SKY[gid]||['#4fb3f5','#e9f6ff'];
-  if(th!=='sea'){const gk=th==='snow'?'snow':'grass';const gnd=p3Mesh(new THREE.CircleGeometry(260,64),texMat(gk,60,th==='night'?'#7f8fb0':null),false,true);gnd.rotation.x=-Math.PI/2;gnd.position.y=gy-.02;s.add(gnd)}
+  if(th!=='sea'){const gk=th==='snow'?'snow':'grass';const gnd=p3Mesh(new THREE.CircleGeometry(260,64),texMat(gk,60,th==='night'?'#7f8fb0':th==='snow'?'#b8cbe6':null),false,true);gnd.rotation.x=-Math.PI/2;gnd.position.y=gy-.02;s.add(gnd)}
   else{const shore=p3Mesh(new THREE.RingGeometry(70,260,64),texMat('sand',40),false,true);shore.rotation.x=-Math.PI/2;shore.position.y=gy+.4;s.add(shore);const grass=p3Mesh(new THREE.RingGeometry(85,260,64),texMat('grass',50),false,true);grass.rotation.x=-Math.PI/2;grass.position.y=gy+.45;s.add(grass)}
   // 山
   for(let k=0;k<9;k++){const a=Math.PI*(1.08+k*.105),r=rand(150,190),h=rand(30,55);const mt=p3Mesh(new THREE.ConeGeometry(h*.9,h,7),p3Mat(th==='snow'?'#8aa6c8':th==='night'?'#3a3f6a':'#6f9a6a',{flat:true}),false);mt.position.set(Math.cos(a)*r,gy+h/2-2,Math.sin(a)*r);s.add(mt);
@@ -3052,7 +3040,7 @@ rStatsLine=function(y,g){const S=g.rs&&g.rs[PME];if(!S)return;const n=g.exp.filt
 const FX={on:false,tried:false};
 function fxInit(){if(FX.tried)return;FX.tried=true;if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.RenderPass||!THREE.ShaderPass)return;
   try{const r=P3.r;FX.comp=new THREE.EffectComposer(r);FX.rp=new THREE.RenderPass(P3.scene,P3.cam);FX.comp.addPass(FX.rp);
-    FX.bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.38,.42,.9);FX.comp.addPass(FX.bloom);
+    FX.bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.38,.42,.96);FX.comp.addPass(FX.bloom);
     FX.grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},vig:{value:.32},sat:{value:1.1},lift:{value:.012}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
       fragmentShader:'uniform sampler2D tDiffuse;uniform float vig;uniform float sat;uniform float lift;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(vec3(l),c.rgb,sat)+lift;vec2 d=vUv-.5;c.rgb*=1.0-vig*dot(d,d)*2.4;gl_FragColor=vec4(c.rgb,1.0);}'});
