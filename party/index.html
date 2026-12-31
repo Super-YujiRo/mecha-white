@@ -3097,6 +3097,9 @@ R_PAT.length=0;R_PAT.push([0,1,2,3],[0,2,3],[0,1,2],[0,1.5,2,3],[0,.5,1,2],[0,1,
 /* オーバーレイ：コンボ・はやい/おそい・合図の説明・フィニッシュ */
 function rgHintNow(g){if(!g.hints||!g.T)return null;const now=rClock();for(const h of g.hints){const a=g.T(g.lead+h.b-3),b=g.T(g.lead+h.b+1.5);if(now>=a&&now<b)return{txt:h.txt,k:(now-a)/(b-a)}}return null}
 function rgOverlayExtra(y,g){const top=Math.max(110,H*.15),S=g.rs&&g.rs[PME];
+  if(S&&S.combo>=8){const tt=rClock(),hue=(tt*120)%360,a=.35+.15*Math.sin(tt*8);ctx.save();ctx.lineWidth=Math.max(10,Math.min(W,H)*.018);ctx.strokeStyle=`hsla(${hue},95%,60%,${a})`;ctx.strokeRect(0,0,W,H);ctx.restore();
+    const k=S.fevAt?Math.min(1,(tt-S.fevAt)*3):1,sc=k<1?1.6-k*.6:1+Math.sin(tt*10)*.04;ctx.save();ctx.translate(W-70,H*.42-64);ctx.scale(sc,sc);popText('フィーバー！',0,0,22,`hsl(${hue},95%,62%)`,'#2a1f4a');popText('ずっと+1点',0,20,11,'#ffffff','#2a1f4a');ctx.restore()}
+  else if(S&&S.combo>=4&&S.combo<8)vt(`フィーバーまで あと${8-S.combo}`,W-70,H*.42-50,12,'#fff27a');
   const h=rgHintNow(g);if(h){const a=Math.min(1,h.k*6,(1-h.k)*6);ctx.globalAlpha=a;const w=Math.min(W*.86,440);const hy=H-120;rr(W/2-w/2,hy-20,w,40,20,'rgba(255,255,255,.92)');popText(h.txt,W/2,hy+1,18,'#e2493b','#ffffff');ctx.globalAlpha=1}
   if(S&&S.combo>=3){const pul=1+Math.max(0,.25-((rClock()-(g.taps[PME].slice(-1)[0]||0))))*1.2;ctx.save();ctx.translate(W-70,H*.42);ctx.scale(pul,pul);popText(String(S.combo),0,0,34,'#ffd23f','#2a1f4a');popText('コンボ',0,26,13,'#ffffff','#2a1f4a');ctx.restore()}
   const f=rgLastFor(g,PME);if(f&&f.grade>=0&&f.grade<2&&Math.abs(f.dev||0)>.03&&f.t<.6){const p=p3Proj((typeof RX==='function'?RX(PME):0),5.6,1.5);ctx.globalAlpha=1-f.t/.6;popText(f.dev<0?'はやい':'おそい',p.x,p.y+4,13,f.dev<0?'#7fd0ff':'#ff9f7f','#2a1f4a');ctx.globalAlpha=1}
@@ -3176,7 +3179,7 @@ function rgScoreFrom(g){if(g._sf==null||!g._prep){let m=1e9;for(const e of g.exp
 rgJudgeTap=function(g,i,at){const S=rgSt(g,i);let best=null,bd=.3;for(const e of g.exp){if(e.m[i]||e.demo)continue;const d=Math.abs(at-e.t);if(d<bd){bd=d;best=e}}
   let grade,dev=0;
   if(best){best.m[i]=true;dev=at-best.t;grade=bd<.1?2:bd<.21?1:0;if(i===PME&&best.prac){(g.calDevs=g.calDevs||[]).push(dev)}if(best.res)best.res[i]=grade;if(best.at)best.at[i]=at;
-    if(!best.prac){g.pts[i]+=grade;if(grade>0){S.combo++;S.max=Math.max(S.max,S.combo);S.devs.push(dev);if(grade===2)S.p++;else S.o++}else{S.combo=0;S.z++}}}
+    if(!best.prac){g.pts[i]+=grade;if(grade>0){S.combo++;if(S.combo>=8){g.pts[i]+=1;if(S.combo===8&&ISHUM(i)&&i===PME){S.fevAt=rClock();try{rCrash(AC.currentTime+.02,.06);beep(1047,.08,'square',.05);beep(1319,.1,'square',.05,.08);beep(1568,.14,'square',.05,.16)}catch(_){}}}S.max=Math.max(S.max,S.combo);S.devs.push(dev);if(grade===2)S.p++;else S.o++}else{S.combo=0;S.z++}}}
   else{grade=-1;if(at>=rgScoreFrom(g)){S.combo=0;S.stray++}}
   g.fx.push({i,grade,t:0,e:best,dev,combo:S.combo,prac:best&&best.prac});
   if(i===PME){if(grade===2)beep(1568,.04,'square',.03);else if(grade===1)beep(1175,.035,'triangle',.03);else beep(140,.09,'sawtooth',.035)}
@@ -4624,6 +4627,7 @@ function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid
   if(P3.spk){const e=t-P3.spk.t0-.25,on=e>0&&e<1.1;P3.spk.visible=on;if(on){{const dv=cam.position.clone().sub(c.position).normalize();P3.spk.position.set(c.position.x+dv.x*hh*.35,c.position.y+hh*.55,c.position.z+dv.z*hh*.35);P3.spk.lookAt(cam.position)}P3.spk.children.forEach(m=>{const u=m.userData,r=hh*(.25+e*.55*u.v);m.position.set(Math.cos(u.a)*r,Math.sin(u.a)*r*.8+u.h*hh*.1,.3);m.rotation.z=e*6;const sc=hh*.55*Math.max(0,1-e/1.1);m.scale.setScalar(sc);m.material.opacity=Math.max(0,1-e/1.1)})}}
   c.ny=p3Proj(c.position.x,c.position.y,c.position.z).y}
 const _lookLobby=p3SyncLobby;p3SyncLobby=function(y,t){_lookLobby(y,t);try{lookShowSync(y,t)}catch(e){}};
+try{for(const k of['rhythm','mochi','pong','karate'])if(RULEX[k])RULEX[k].tip='8コンボでフィーバー！ 続くあいだずっと+1点。'}catch(e){}
 })();
 </script>
 
