@@ -4496,11 +4496,19 @@ function trRetarget(clips,src,tgt,damp){const rs={},rt={};src.traverse(o=>{rs[o.
       for(let i=0;i<v.length;i+=4){q.fromArray(v,i);a.copy(q).multiply(iS).multiply(T.quaternion);if(f<1)a.copy(T.quaternion).slerp(a,f);a.toArray(v,i)}tr.push(new THREE.QuaternionKeyframeTrack(t.name,t.times,v))}
     else if(pr==='position'){const v=t.values.slice(),r=T.position.y/(S.position.y||1);for(let i=0;i<v.length;i+=3){v[i]=T.position.x;v[i+1]=T.position.y+(v[i+1]-S.position.y)*r;v[i+2]=T.position.z}tr.push(new THREE.VectorKeyframeTrack(t.name,t.times,v))}}
     return new THREE.AnimationClip(c.name,c.duration,tr)})}
+function trRigid(m){m.updateMatrixWorld(true);m.traverse(o=>{if(!o.isSkinnedMesh)return;const sk=o.skeleton,bi=n=>sk.bones.findIndex(b=>new RegExp(n+'$').test(b.name));
+  const H=bi('Head'),N=bi('Neck'),SP=bi('Spine2')>=0?bi('Spine2'):bi('Spine1');if(H<0)return;const bp=i=>new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
+  const yH=bp(H).y,yN=N>=0?bp(N).y:yH-.05;const g=o.geometry,P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,v=new THREE.Vector3();
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.bindMatrix);const t=THREE.MathUtils.clamp((v.y-yN)/Math.max(.001,yH-yN),0,1);if(t<=0)continue;
+    const w=[SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i)],j=[SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i)],acc={};for(let q=0;q<4;q++)acc[j[q]]=(acc[j[q]]||0)+w[q]*(1-t);acc[H]=(acc[H]||0)+t;
+    const e=Object.entries(acc).sort((a,b)=>b[1]-a[1]).slice(0,4),sum=e.reduce((a,b)=>a+b[1],0)||1,X=q=>e[q]||[0,0];
+    SI.setXYZW(i,+X(0)[0],+X(1)[0],+X(2)[0],+X(3)[0]);SW.setXYZW(i,X(0)[1]/sum,X(1)[1]/sum,X(2)[1]/sum,X(3)[1]/sum)}
+  SI.needsUpdate=SW.needsUpdate=true})}
 function trLoad(){if(TR.on||!P3.ok||typeof THREE.GLTFLoader==='undefined'||typeof THREE.SkeletonUtils==='undefined')return;TR.on=true;const L=new THREE.GLTFLoader();
   const ld=u=>new Promise((ok,ng)=>L.load(u,ok,undefined,ng));
   ld('models/ch_anim.glb').then(A=>{TR.src=A.scene;TR.clips=A.animations;return Promise.all(LOOKS.map((lk,k)=>ld(`models/ch_${lk.id}.glb`).then(g=>{const m=g.scene;
     m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mt=o.material;if(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true}mt.metalness=0;mt.roughness=.7;mt.needsUpdate=true}}});
-    m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);TR.m[k]=m;TR.h[k]=Math.max(.01,bb.max.y-bb.min.y);TR.cl[k]=trRetarget(TR.clips,TR.src,m,k>0)})))})
+    if(k>0)try{trRigid(m)}catch(e){}m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);TR.m[k]=m;TR.h[k]=Math.max(.01,bb.max.y-bb.min.y);TR.cl[k]=trRetarget(TR.clips,TR.src,m,k>0)})))})
   .then(()=>{TR.ready=true;P3.gid=null;P3.lobbyMe=-1;trThumbs();if(Y&&Y.ph==='chars')pmShow()}).catch(()=>{TR.on=false;TR.fail=(TR.fail||0)+1;if(TR.fail>2)TR.on=true})}
 setInterval(()=>{try{if(Y)trLoad()}catch(e){}},500);
 /* カード用の顔写真：その場で1枚ずつ撮る */
@@ -4538,11 +4546,11 @@ const _lookNetPanel=netPanel;netPanel=function(){_lookNetPanel();try{const y=Y;i
 pmCharTap=function(cx,cy){const y=Y;if(!y||y.ph!=='chars'||!P3.chars)return;let best=-1,bd=90;P3.chars.forEach((c,i)=>{const p=p3Proj(c.position.x,2,c.position.z);const d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=i}});if(best>=0&&best!==PME)lookPick(SKIN[best])};
 const _lookRecv=netRecv;netRecv=function(m,g){if(m&&m.t==='look'&&NET.role==='host'){if(!g||g.ch<0||!Y||Y.ph!=='chars')return;const hum=lookHumanSlots().filter(s=>s!==g.ch);if(lookSet(g.ch,m.k|0,hum)){g.ready=false;pmShow()}netSnap(true);return}return _lookRecv(m,g)};
 /* キャラ選び中は、選んでいるキャラを大きく見せる */
-function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid!=='lobby'){if(sh)sh.visible=false;if(P3.ped)P3.ped.visible=false;if(P3.chSel){P3.chSel=0;P3.gid=null;P3.lobbyMe=-1}if(P3.chars&&y.ph!=='chars')P3.chars.forEach(c=>c.visible=true);return}
+function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid!=='lobby'){if(sh)sh.visible=false;if(P3.ped)P3.ped.visible=false;if(P3.chL)P3.chL.visible=false;if(P3.chSel){P3.chSel=0;P3.gid=null;P3.lobbyMe=-1}if(P3.chars&&y.ph!=='chars')P3.chars.forEach(c=>c.visible=true);return}
   const k=SKIN[PME];if(!sh||sh.look!==k||sh.parent!==P3.scene){if(sh&&sh.parent)sh.parent.remove(sh);const c=p3CharTR(-1,k);P3.scene.add(c);P3.show=c;c.t0=t}
   const c=P3.show;c.visible=true;P3.chars.forEach(o=>o.visible=false);P3.chSel=1;
   /* 背景は街を消して、キャラの色の無地＋ななめストライプ＋台だけ */
-  for(const o of P3.scene.children){if(o===c||o.isLight||o===P3.ped)continue;o.visible=false}P3.scene.fog=null;
+  for(const o of P3.scene.children){if(o===c||o.isLight||o===P3.ped||o===P3.chL)continue;o.visible=false}P3.scene.fog=null;
   if(!P3.chBg)P3.chBg={};if(!P3.chBg[k]){const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d'),col=new THREE.Color(LOOKS[k].col),hs={};col.getHSL(hs);
     const cA=new THREE.Color().setHSL(hs.h,Math.min(.8,hs.s*.9+.1),.62).getStyle(),cB=new THREE.Color().setHSL(hs.h,Math.min(.85,hs.s+.1),.34).getStyle();
     const gr=x.createLinearGradient(0,0,512,512);gr.addColorStop(0,cA);gr.addColorStop(1,cB);x.fillStyle=gr;x.fillRect(0,0,512,512);
@@ -4556,8 +4564,10 @@ function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid
   const nd=new THREE.Vector3(nx,ny,.5);nd.unproject(cam);
   const dir=nd.sub(cam.position).normalize(),d=13,p=cam.position.clone().addScaledVector(dir,d);const fh=2*d*Math.tan(cam.fov*Math.PI/360),hh=fh*fr;
   const b={i:0,x:240,y:190,vx:0,vy:0,fx:0,fy:1,stun:0,out:false,dashT:0,flash:0,fallT:0};const face=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);
-  p3SyncChar(c,b,t,{face:face+Math.sin(t*1.3)*.35,cheer:t-c.t0<1.6});c.position.set(p.x,p.y-hh*.5,p.z);c.scale.setScalar(1.35*hh/3.6);
+  p3SyncChar(c,b,t,{face:face+Math.sin(t*1.1)*.28,cheer:false});c.position.set(p.x,p.y-hh*.5,p.z);c.scale.setScalar(1.35*hh/3.6);
   if(!P3.ped||P3.ped.parent!==P3.scene){const g=new THREE.Group();const top=p3Mesh(new THREE.CylinderGeometry(1,1,.18,48),p3Mat('#ffffff'),false);top.position.y=-.09;g.add(top);const sd=p3Mesh(new THREE.CylinderGeometry(1.04,1.1,.5,48),p3Mat('#3a2a6a'),false);sd.position.y=-.4;g.add(sd);P3.scene.add(g);P3.ped=g}
+  if(!P3.chL||P3.chL.parent!==P3.scene){const g=new THREE.Group();g.add(new THREE.HemisphereLight(0xffffff,0xb8a8d8,.12));const kl=new THREE.DirectionalLight(0xffffff,.22);kl.position.set(0,0,1);g.add(kl);g.add(kl.target);P3.scene.add(g);P3.chL=g;P3.chK=kl}
+  P3.chL.visible=true;P3.chK.position.copy(cam.position);P3.chK.target.position.copy(c.position);
   P3.ped.visible=true;P3.ped.position.copy(c.position);P3.ped.scale.setScalar(hh*.3);P3.ped.rotation.y=t*.3;
   c.ny=p3Proj(c.position.x,c.position.y,c.position.z).y}
 const _lookLobby=p3SyncLobby;p3SyncLobby=function(y,t){_lookLobby(y,t);try{lookShowSync(y,t)}catch(e){}};
