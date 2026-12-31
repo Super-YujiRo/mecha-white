@@ -362,6 +362,10 @@ a.mode{color:inherit;text-decoration:none;align-content:start}
  #pmBody .pm-card:hover{transform:translateY(-4px) scale(1.03)!important}
  #pmBody .pm-grid.seven .pm-card.look:hover i.lk{border-color:#fff!important}}
 @media (prefers-reduced-motion:reduce){#pmBody .pm-go,#pmBody .pm-sub,#pmBody .pm-card{transition:none}}
+
+#pmBody .pm-grid.seven .pm-card.look:not(.on){background:#ece6fb!important}
+#pmBody .pm-grid.seven .pm-card.look.on{background:var(--cc)!important}
+#pmBody .pm-grid.seven .pm-card.look.on b{color:#fff!important;text-shadow:0 2px 0 #3a2a6a,0 0 3px #3a2a6a}
 </style>
 
 <canvas id="cv" aria-label="ゲーム画面"></canvas>
@@ -3823,11 +3827,16 @@ TM3.look={team:1,sky:['#2a3a7a','#7a5ab8'],build(s){const st=p3Mesh(new THREE.Cy
     const X=(k-1)*5.5;k++;const out=g.out[i]&&!(rev&&g.shot&&g.shot.includes(i));const dr=rev||g.out[i]?g.ch[i]:null;const c=charAt(i,X,1.5,t,{face:(dr==='l'?Math.PI/2*.8:dr==='r'?-Math.PI/2*.8:0)});c.visible=!out;c.body.rotation.x=dr==='u'?-.45:dr==='d'?.45:c.body.rotation.x;
     if(rev&&g.shot&&g.shot.includes(i)){c.rotation.z=Math.sin(t*25)*.25}}
   P3.lkFlash.material.emissiveIntensity=g.flash*4;
-  for(let i=0;i<4;i++){const a=P3.lkArr[i],c=P3.chars[i];const show=rev&&g.ch[i]&&(i===g.solo||!g.out[i]||(g.shot&&g.shot.includes(i)));a.visible=!!show;if(show){a.position.set(c.position.x,c.position.y+(i===g.solo?6.4:5.6),c.position.z);a.rotation.set(0,0,DIRROT[g.ch[i]]);a.children.forEach(m=>m.material.color.set(i===g.solo?'#ff4a3a':'#ffd23f'))}}},
+  for(let i=0;i<4;i++){const a=P3.lkArr[i],c=P3.chars[i];const show=rev&&g.ch[i]&&(i===g.solo||!g.out[i]||(g.shot&&g.shot.includes(i)));a.visible=false;if(0){a.position.set(c.position.x,c.position.y+(i===g.solo?6.4:5.6),c.position.z);a.rotation.set(0,0,DIRROT[g.ch[i]]);a.children.forEach(m=>m.material.color.set(i===g.solo?'#ff4a3a':'#ffd23f'))}}},
  overlay(y,g){const top=Math.max(110,H*.15);const meSolo=PME===g.solo;
   if(g.ph==='music'){popText(`${g.round}回目　${meSolo?'どっちを写す？':'どっちを向く？'}`,W/2,top,28,'#ffffff','#2a1f4a');const my=g.ch[PME];vt(my?`えらんだ：${DIRJ[my]}（変えられる）`:'矢印か、画面の上下左右をタップ',W/2,top+34,16,'#fff27a')}
-  else{popText(g.shot&&g.shot.length?`パシャ！ ${g.shot.map(i=>i===PME?'あなた':PYS[i].name).join('・')} アウト！`:'パシャ！ セーフ！',W/2,top,28,g.shot&&g.shot.length?'#ff8a8a':'#7ee0b0','#2a1f4a')}
-  for(let i=0;i<4;i++){const c=P3.chars[i];if(!c||!c.visible)continue;const p=p3Proj(c.position.x,-0.3,c.position.z+.6);vt(`${i===PME?'YOU':PYS[i].name}${i===g.solo?'（カメラ）':''}`,p.x,p.y,i===PME?15:13,i===PME?'#fff27a':TCOL[g.teams[i]])}
+  else{popText(g.shot&&g.shot.length?`パシャ！ カメラは${DIRJ[g.ch[g.solo]]}　${g.shot.map(i=>i===PME?'あなた':PYS[i].name).join('・')} アウト！`:`パシャ！ カメラは${DIRJ[g.ch[g.solo]]}　全員セーフ！`,W/2,top,28,g.shot&&g.shot.length?'#ff8a8a':'#7ee0b0','#2a1f4a')}
+  const u=Math.min(1.5,Math.max(.75,Math.min(W,H)/620)),rev=g.ph==='shot';
+  const card=(x,y,sz,dir,bg,lab)=>{rr(x-sz/2-3,y-sz/2-3+4,sz+6,sz+6,sz*.22,'#3a2a6a');rr(x-sz/2,y-sz/2,sz,sz,sz*.2,bg);ctx.save();ctx.translate(x,y);ctx.rotate({u:0,r:Math.PI/2,d:Math.PI,l:-Math.PI/2}[dir]);const a=sz*.34;ctx.beginPath();ctx.moveTo(0,-a);ctx.lineTo(a*.85,0);ctx.lineTo(a*.32,0);ctx.lineTo(a*.32,a);ctx.lineTo(-a*.32,a);ctx.lineTo(-a*.32,0);ctx.lineTo(-a*.85,0);ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=Math.max(2,sz*.05);ctx.strokeStyle='#3a2a6a';ctx.stroke();ctx.restore();if(lab)vt(lab,x,y+sz/2+14*u,15*u,'#ffffff')};
+  for(let i=0;i<4;i++){const c=P3.chars[i];if(!c||!c.visible)continue;const isS=i===g.solo,hp=p3Proj(c.position.x,c.position.y+(isS?3.4:4.6),c.position.z);if(isS)hp.x+=W*.12;
+    if(rev&&g.ch[i]){const hit=g.shot&&g.shot.includes(i);card(hp.x,hp.y,(isS?84:64)*u,g.ch[i],isS?'#ff4f5e':hit?'#ff4f5e':'#2fc58a',isS?'カメラ':hit?'アウト！':'セーフ')}
+    else if(!rev&&i===PME&&g.ch[i])card(hp.x,hp.y,56*u,g.ch[i],'#7d4dff','えらんだ');}
+  for(let i=0;i<4;i++){const c=P3.chars[i];if(!c||!c.visible)continue;const p=p3Proj(c.position.x,i===g.solo?c.position.y+5.2:-0.3,c.position.z+.6);vt(`${i===PME?'YOU':PYS[i].name}${i===g.solo?'（カメラ）':''}`,p.x,p.y,i===PME?15:13,i===PME?'#fff27a':TCOL[g.teams[i]])}
   if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${g.flash*.7})`;ctx.fillRect(0,0,W,H)}
   if(g.win>=0)popText(g.win===0?'カメラ役の勝ち！':'にげきった！',W/2,H*.42,40,TCOL[g.win],'#ffffff')}};
 /* PK */
@@ -4523,13 +4532,13 @@ function trRigid(m){m.updateMatrixWorld(true);m.traverse(o=>{if(!o.isSkinnedMesh
 function trLoad(){if(TR.on||!P3.ok||typeof THREE.GLTFLoader==='undefined'||typeof THREE.SkeletonUtils==='undefined')return;TR.on=true;const L=new THREE.GLTFLoader();
   const ld=u=>new Promise((ok,ng)=>L.load(u,ok,undefined,ng));
   ld('models/ch_anim.glb').then(A=>{TR.src=A.scene;TR.clips=A.animations;return Promise.all(LOOKS.map((lk,k)=>ld(`models/ch_${lk.id}.glb`).then(g=>{const m=g.scene;
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mt=o.material;if(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;mt.emissiveMap=mt.map;mt.emissive=new THREE.Color(0xffffff);mt.emissiveIntensity=.2}mt.metalness=0;mt.roughness=.75;mt.envMapIntensity=0;mt.needsUpdate=true}}});
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mt=o.material;if(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;mt.emissiveMap=mt.map;mt.emissive=new THREE.Color(0xffffff);mt.emissiveIntensity=.14}mt.metalness=0;mt.roughness=.75;mt.envMapIntensity=0;mt.needsUpdate=true}}});
     if(k>0)try{trRigid(m)}catch(e){}m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);TR.m[k]=m;TR.h[k]=Math.max(.01,bb.max.y-bb.min.y);TR.w=TR.w||{};TR.w[k]=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);TR.cl[k]=trRetarget(TR.clips,TR.src,m,k>0)})))})
   .then(()=>{TR.ready=true;P3.gid=null;P3.lobbyMe=-1;trThumbs();if(Y&&Y.ph==='chars')pmShow()}).catch(()=>{TR.on=false;TR.fail=(TR.fail||0)+1;if(TR.fail>2)TR.on=true})}
 setInterval(()=>{try{if(Y)trLoad()}catch(e){}},500);
 /* カード用の顔写真：その場で1枚ずつ撮る */
 function trThumbs(){try{const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(192,192);
-  const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x9aa0b8,.62));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(2,4,5);S.add(d);
+  const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x9aa0b8,.5));const d=new THREE.DirectionalLight(0xffffff,.38);d.position.set(2,4,5);S.add(d);
   const C=new THREE.PerspectiveCamera(24,1,.01,50);
   LOOKS.forEach((lk,k)=>{const m=THREE.SkeletonUtils.clone(TR.m[k]);const h=TR.h[k];m.scale.setScalar(1/h);S.add(m);C.position.set(0,.62,3.1);C.lookAt(0,.52,0);r.render(S,C);TR.thumb[k]=r.domElement.toDataURL('image/png');S.remove(m)});
   r.dispose();try{r.forceContextLoss()}catch(_){}}catch(e){}}
@@ -4577,7 +4586,7 @@ function lookShowSync(y,t){const sh=P3.show;if(y.ph!=='chars'||!TR.ready||P3.gid
   P3.scene.background=P3.chBg[k];P3.bloom=0;
   const cam=P3.cam,por=H>W*1.05;cam.updateMatrixWorld();let nx=0,ny=.3,fr=.4;
   if(!por){const sh=document.querySelector('#pmenu .pm-sheet'),pl=sh?sh.getBoundingClientRect().left:W*.55,cl=Math.max(0,(W-1500)/2);const room=Math.max(200,pl-cl),cx=cl+room*.48,asp=(TR.w&&TR.w[k]?TR.w[k]/TR.h[k]:1);
-    const hpx=Math.min(H*.78,room*.76/asp);fr=hpx/H;nx=cx/W*2-1;const cy=Math.min(H*.96-hpx/2,H*.58);ny=1-2*(cy/H);}
+    const hpx=Math.min(H*.78,room*.64/asp);fr=hpx/H;nx=cx/W*2-1;const cy=Math.min(H*.96-hpx/2,H*.58);ny=1-2*(cy/H);}
   const nd=new THREE.Vector3(nx,ny,.5);nd.unproject(cam);
   const dir=nd.sub(cam.position).normalize(),d=13,p=cam.position.clone().addScaledVector(dir,d);const fh=2*d*Math.tan(cam.fov*Math.PI/360),hh=fh*fr;
   const b={i:0,x:240,y:190,vx:0,vy:0,fx:0,fy:1,stun:0,out:false,dashT:0,flash:0,fallT:0};const face=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);
