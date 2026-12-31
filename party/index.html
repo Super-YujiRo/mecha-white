@@ -1858,20 +1858,22 @@ const PY_BAR={id:'bar',name:'回転バーをジャンプ',btn:'ジャンプ',rul
    for(const b of g.bs)pyDrawBody(b,(b.fallT>0?Math.max(.2,b.fallT/.9):1)*(b.jt>0?1.3:1))}};
 
 /* --- ドキドキ爆弾ボタン --- */
-const PY_BOMB={id:'bomb',name:'ドキドキ爆弾ボタン',btn:null,rule:'順番にボタンを1つずつ押す。どれか1つが爆弾。押した人は吹っ飛んで脱落。最後まで残った人の勝ち。',ctrl:'自分の番：押したいボタンをタップ（←→で選んでスペースでも可）',
- make(){const g={id:'bomb',t:0,alive:[0,1,2,3],turn:Math.floor(Math.random()*4),btns:[],bomb:0,ph:'think',pt:0,order:[],cursor:0,pressed:-1,victim:-1,think:1,prevK:{}};this.newSet(g);this.startTurn(g);return g},
+const PY_BOMB={id:'bomb',name:'ドキドキ爆弾ボタン',btn:null,rule:'順番にボタンを1つずつ押す。どれか1つが爆弾。押した人は吹っ飛んで脱落。1人1回だけ「パス」で次の人に押しつけられる。最後まで残った人の勝ち。',ctrl:'自分の番：押したいボタンをタップ（←→で選んでスペースでも可）　パス：パスボタン / Pキー',
+ make(){const g={id:'bomb',t:0,alive:[0,1,2,3],turn:Math.floor(Math.random()*4),btns:[],bomb:0,ph:'think',pt:0,order:[],cursor:0,pressed:-1,victim:-1,think:1,prevK:{},pass:[1,1,1,1],passer:-1};this.newSet(g);this.startTurn(g);return g},
  newSet(g){const n=g.alive.length+2;g.btns=Array.from({length:n},()=>({down:false,t:0}));g.bomb=Math.floor(Math.random()*n)},
  cur(g){return g.alive[g.turn%g.alive.length]},
  startTurn(g){g.ph='think';g.pt=0;g.pressed=-1;const p=this.cur(g),P=CPU(p);g.think=ISHUM(p)?8:P==='greedy'?rand(.5,1):P==='careful'?rand(1.3,2.3):rand(.7,2);g.cursor=g.btns.findIndex(b=>!b.down)},
- press(g,k){if(k<0||g.btns[k].down)return;g.btns[k].down=true;g.pressed=k;g.ph='press';g.pt=0;beep(400,.06,'square',.05)},
+ press(g,k){if(k<0||g.btns[k].down)return;g.free0=g.btns.filter(b=>!b.down).length;g.btns[k].down=true;g.pressed=k;g.ph='press';g.pt=0;g.pdur=.9+1.6/g.free0;beep(400,.06,'square',.05)},
+ doPass(g,p){if(g.pass[p]<=0)return false;g.pass[p]--;g.passer=p;g.ph='passed';g.pt=0;beep(660,.06,'square',.05);beep(990,.08,'square',.04,.07);return true},
  update(g,dt,inp){g.t+=dt;g.pt+=dt;for(const b of g.btns)if(b.down)b.t+=dt;
    const p=this.cur(g);
    if(g.ph==='think'){
-     if(ISHUM(p)){const I=pIn(p,inp);const n=g.btns.length;if(p!==PME){if(I.L){do{g.cursor=(g.cursor-1+n)%n}while(g.btns[g.cursor].down)}if(I.R){do{g.cursor=(g.cursor+1)%n}while(g.btns[g.cursor].down)}if(I.pick!=null)this.press(g,I.pick);else if(I.act)this.press(g,g.cursor);else if(g.pt>=g.think){const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);this.press(g,free[Math.floor(Math.random()*free.length)])}}else{const L=keys.has('arrowleft')||keys.has('a'),Rk=keys.has('arrowright')||keys.has('d');
-       if(L&&!g.prevK.L){do{g.cursor=(g.cursor-1+n)%n}while(g.btns[g.cursor].down)}if(Rk&&!g.prevK.R){do{g.cursor=(g.cursor+1)%n}while(g.btns[g.cursor].down)}g.prevK={L,R:Rk};
-       if(inp.pick!=null)this.press(g,inp.pick);else if(inp.act)this.press(g,g.cursor);else if(g.pt>=g.think){const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);this.press(g,free[Math.floor(Math.random()*free.length)])}}}
-     else{const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);if(Math.floor(g.pt*3)!==Math.floor((g.pt-dt)*3))g.cursor=free[Math.floor(Math.random()*free.length)];if(g.pt>=g.think)this.press(g,g.cursor)}}
-   else if(g.ph==='press'){if(g.pt>=1){if(g.pressed===g.bomb){g.ph='boom';g.pt=0;g.victim=p;g.order.unshift(p);g.alive=g.alive.filter(q=>q!==p);Y.shake=14;beep(70,.6,'sawtooth',.1);beep(140,.4,'square',.06)}else{g.ph='safe';g.pt=0;beep(880,.08);beep(1100,.1,'square',.04,.08)}}}
+     if(ISHUM(p)){const I=pIn(p,inp);const n=g.btns.length;if(p!==PME){if(I.pick===99){if(this.doPass(g,p))return null}if(I.L){do{g.cursor=(g.cursor-1+n)%n}while(g.btns[g.cursor].down)}if(I.R){do{g.cursor=(g.cursor+1)%n}while(g.btns[g.cursor].down)}if(I.pick!=null&&I.pick!==99)this.press(g,I.pick);else if(I.act)this.press(g,g.cursor);else if(g.pt>=g.think){const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);this.press(g,free[Math.floor(Math.random()*free.length)])}}else{const L=keys.has('arrowleft')||keys.has('a'),Rk=keys.has('arrowright')||keys.has('d');
+       if(L&&!g.prevK.L){do{g.cursor=(g.cursor-1+n)%n}while(g.btns[g.cursor].down)}if(Rk&&!g.prevK.R){do{g.cursor=(g.cursor+1)%n}while(g.btns[g.cursor].down)}const Pk=keys.has('p');if((inp.pick===99||(Pk&&!g.prevK.P))&&this.doPass(g,p)){g.prevK={L,R:Rk,P:Pk};return null}g.prevK={L,R:Rk,P:Pk};
+       if(inp.pick!=null&&inp.pick!==99)this.press(g,inp.pick);else if(inp.act)this.press(g,g.cursor);else if(g.pt>=g.think){const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);this.press(g,free[Math.floor(Math.random()*free.length)])}}}
+     else{const free=g.btns.map((b,k)=>b.down?-1:k).filter(k=>k>=0);if(Math.floor(g.pt*3)!==Math.floor((g.pt-dt)*3))g.cursor=free[Math.floor(Math.random()*free.length)];if(g.pt>=g.think){const n=free.length,P=CPU(p);if(g.pass[p]>0&&n<=3&&(P==='careful'?Math.random()<.85:P==='clumsy'?Math.random()<.4:n===2&&Math.random()<.5)&&this.doPass(g,p))return null;this.press(g,g.cursor)}}}
+   else if(g.ph==='passed'){if(g.pt>=.9){g.turn++;this.startTurn(g)}}
+   else if(g.ph==='press'){if(Math.floor(g.pt*(3+g.pt*5))!==Math.floor((g.pt-dt)*(3+(g.pt-dt)*5)))beep(90,.06,'sine',.07);if(g.pt>=(g.pdur||1)){if(g.pressed===g.bomb){g.ph='boom';g.pt=0;g.victim=p;g.order.unshift(p);g.alive=g.alive.filter(q=>q!==p);Y.shake=14;beep(70,.6,'sawtooth',.1);beep(140,.4,'square',.06)}else{g.ph='safe';g.pt=0;beep(880,.08);beep(1100,.1,'square',.04,.08)}}}
    else if(g.ph==='safe'){if(g.pt>=.6){g.turn++;this.startTurn(g)}}
    else if(g.ph==='boom'){if(g.pt>=1.8){if(g.alive.length<=1)return[...g.alive,...g.order];g.turn=g.turn%g.alive.length;this.newSet(g);this.startTurn(g)}}
    return null},
@@ -2097,7 +2099,7 @@ function p3Sync2(y,g,t){
   if(g.id==='bar'){P3.rot.rotation.y=-g.ang;P3.bar2.visible=g.bars===2;
     g.bs.forEach((b,i)=>{const jh=b.jt>0?Math.sin(Math.PI*(1-b.jt/.6))*3.2:0;p3SyncChar(P3.chars[i],b,t,{y:jh});const c=P3.chars[i];if(b.jt>0){c.body.scale.set(.9,1.15,.9)}if(b.fallT>0){const k=1-b.fallT/.9;c.position.y=k*6-k*k*14;c.rotation.z=k*8}})}
   if(g.id==='bomb'){p3BombBtns(g);
-    g.btns.forEach((b,k)=>{const o=P3.btnObjs[k];o.cap.position.y=b.down?.42:.85;o.cap.material.color.set(b.down?(k===g.bomb&&g.ph!=='think'&&g.pressed===k?'#222222':'#7a7f88'):'#e2493b')});
+    g.btns.forEach((b,k)=>{const o=P3.btnObjs[k];o.cap.position.y=b.down?.42:.85;o.cap.position.x=(g.ph==='press'&&g.pressed===k)?Math.sin(g.pt*60)*.06*(g.pt/(g.pdur||1)):0;o.cap.material.color.set(b.down?(k===g.bomb&&g.ph!=='think'&&g.pressed===k?'#222222':'#7a7f88'):'#e2493b')});
     const cur=g.alive.length?g.alive[g.turn%g.alive.length]:-1;
     for(let i=0;i<4;i++){const c=P3.chars[i];const out=!g.alive.includes(i);
       if(out&&!(g.ph==='boom'&&g.victim===i)){c.visible=false;continue}c.visible=true;
@@ -2121,13 +2123,18 @@ function p3Overlay2(y,g){
   if(g.id==='bomb'&&y.ph!=='res'){
     for(let i=0;i<4;i++){if(!g.alive.includes(i))continue;const p=p3Proj((i-1.5)*5,5.4,-3);vt(i===PME?'YOU':PYS[i].name,p.x,p.y,i===PME?16:13,i===PME?'#fff27a':'#fff')}
     const cur=g.alive.length?g.alive[g.turn%g.alive.length]:-1,top=Math.max(104,H*.14);
-    if(g.ph==='think')vt(cur===PME?'あなたの番！ボタンをタップ':`${PYS[cur].name}の番…`,W/2,top,cur===PME?26:22,cur===PME?'#fff27a':'#fff');
-    if(g.ph==='press')vt('…',W/2,top,40,'#fff');
+    const u=Math.min(1.5,Math.max(.8,Math.min(W,H)/600)),nf=g.btns.filter(b=>!b.down).length;g._passR=null;
+    if(g.ph==='think'){vt(cur===PME?'あなたの番！ボタンをタップ':`${PYS[cur].name}の番…`,W/2,top,cur===PME?26:22,cur===PME?'#fff27a':'#fff');
+      const pc=nf<=2?'#ff4f5e':nf<=3?'#ff9f43':'#2fc58a';rr(W/2-110*u,top+24*u,220*u,40*u,20*u,'#3a2a6a');rr(W/2-106*u,top+28*u,212*u,32*u,16*u,pc);vt(`爆弾の確率 1/${nf}`,W/2,top+44*u,18*u,'#fff');
+      if(cur===PME&&g.pass[PME]>0){const bw=170*u,bh=58*u,bx=W-bw-24*u,by=H-bh-90*u;rr(bx-4,by-4+5,bw+8,bh+8,bh/2+4,'#3a2a6a');rr(bx,by,bw,bh,bh/2,'#7d4dff');vt('パス（1回だけ）',bx+bw/2,by+bh/2,18*u,'#fff');g._passR=[bx,by,bw,bh]}}
+    if(g.ph==='passed')vt(`${g.passer===PME?'あなた':PYS[g.passer].name}がパス！`,W/2,top,30,'#c9b6ff');
+    if(g.ph==='press'){const k=g.pt/(g.pdur||1);vt('ドキ…'.slice(0,2+Math.floor(k*3)),W/2,top,40+k*14,'#fff')}
     if(g.ph==='safe')vt('セーフ！',W/2,top,34,'#7ee0b0');
     if(g.ph==='boom')vt(`ドカーン！ ${PYS[g.victim].name}脱落`,W/2,top,30,'#ff8a3d');
-    vt(`残りボタン ${g.btns.filter(b=>!b.down).length}　爆弾は1つ`,W/2,H-40,18,'#fff')}
+    vt(`残りボタン ${nf}　爆弾は1つ　パス残り：${g.alive.map(i=>`${i===PME?'YOU':PYS[i].name}${g.pass[i]?'●':'－'}`).join(' ')}`,W/2,H-40,16,'#fff')}
 }
 function pyPick(cx,cy){const y=Y;if(!y||!y.g||y.g.id!=='bomb')return;const g=y.g;if(g.ph!=='think'||PY_BOMB.cur(g)!==PME)return;
+  {const r=g._passR;if(r&&cx>=r[0]&&cx<=r[0]+r[2]&&cy>=r[1]&&cy<=r[1]+r[3]){y.pick=99;return}}
   let best=-1,bd=70;g.btns.forEach((b,k)=>{if(b.down)return;let p;if(P3.ok&&P3.btnObjs&&P3.btnObjs[k]){const o=P3.btnObjs[k].position;p=p3Proj(o.x,o.y+.8,o.z)}else{const q=PY_BOMB.btnPos(g,k),v=y.view;p={x:v.ox+q.x*v.s,y:v.oy+q.y*v.s}}const d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=k}});
   if(best>=0)y.pick=best}
 
@@ -2439,15 +2446,20 @@ const PY_SNOW={id:'snow',name:'雪玉よけ',btn:'ダッシュ',rule:'坂の上�
  draw(g){ctx.fillStyle='#dfe9f5';ctx.fillRect(0,0,VW,VH);for(const o of g.balls)ell(o.x,o.y,o.r,o.r,'#ffffff');for(const b of g.bs)pyDrawBody(b,b.fallT>0?.6:1)}};
 
 /* --- 風船パンパン --- */
-const PY_BALLOON={id:'balloon',name:'風船パンパン',btn:'ふくらます',rule:'ボタンを連打してポンプを押し、風船をふくらませろ。先に割った人の勝ち！',ctrl:'ボタン / 画面タップ / スペースを連打',
- make(){const g={id:'balloon',t:0,dur:20,sz:[0,0,0,0],pop:[null,null,null,null],pump:[0,0,0,0],next:[0,0,0,0]};for(let i=0;i<4;i++)g.next[i]=rand(.1,.3);return g},
+const PY_BALLOON={id:'balloon',name:'風船パンパン',btn:'ふくらます',rule:'ポンプを押して風船をふくらませ、いちばん先に割れ！ ハンドルが上まで戻った瞬間に押すと「グッ！」で一気にふくらむ。連打しすぎるとハンドルが戻らず空気が入らない。手を止めると空気がもれる。',ctrl:'ボタン / 画面タップ / スペース（リズムよく）',
+ make(){const g={id:'balloon',t:0,dur:22,sz:[0,0,0,0],pop:[null,null,null,null],pump:[0,0,0,0],h:[1,1,1,1],lp:[0,0,0,0],pf:[0,0,0,0],cmb:[0,0,0,0],fx:[],next:[0,0,0,0]};for(let i=0;i<4;i++)g.next[i]=rand(.3,.6);return g},
  update(g,dt,inp){g.t+=dt;
-   const push=i=>{if(g.pop[i]!==null)return;g.sz[i]+=.022;g.pump[i]=1;if(i===PME)beep(380+g.sz[i]*500,.03,'triangle',.04);if(g.sz[i]>=1){g.pop[i]=g.t;Y.shake=Math.max(Y.shake,i===PME?10:4);beep(160,.18,'square',.08);beep(1200,.05,'square',.05)}};
+   const push=i=>{if(g.pop[i]!==null)return;const h=g.h[i],perf=h>=.86;let gain=.026*Math.pow(h,1.25);if(perf){g.cmb[i]=Math.min(5,g.cmb[i]+1);gain*=1.3+g.cmb[i]*.04;g.pf[i]=1}else g.cmb[i]=0;
+     g.sz[i]+=gain;g.h[i]=0;g.pump[i]=1;g.lp[i]=g.t;
+     if(i===PME){if(perf)beep(700+g.sz[i]*700,.05,'square',.05);else beep(300+g.sz[i]*400,.03,'triangle',.03)}
+     if(g.sz[i]>=1){g.pop[i]=g.t;Y.shake=Math.max(Y.shake,i===PME?12:5);beep(140,.22,'square',.09);beep(1300,.06,'square',.05);}};
    if(inp.act)for(let k=0;k<Math.min(inp.act,3);k++)push(PME);for(const h of HUMX){const I=pIn(h,inp);if(I.act)for(let k=0;k<Math.min(I.act,3);k++)push(h)}
-   for(let i=0;i<4;i++){g.pump[i]=Math.max(0,g.pump[i]-dt*8);if(ISHUM(i))continue;const P=CPU(i);g.next[i]-=dt;
-     if(g.next[i]<=0){push(i);if(!g.base)g.base=[0,1,2,3].map(j=>{const Q=CPU(j);return Q==='greedy'?rand(7,8.4):Q==='careful'?rand(6.8,7.8):rand(6,8.6)});const rate=P==='greedy'?g.base[i]*(g.t>3?.92:1.08):P==='careful'?g.base[i]:g.base[i]*(Math.sin(g.t*1.3+i)>.2?1.25:.7);g.next[i]=1/rate*rand(.85,1.15)}}
+   for(let i=0;i<4;i++){g.pump[i]=Math.max(0,g.pump[i]-dt*7);g.pf[i]=Math.max(0,g.pf[i]-dt*2.2);g.h[i]=Math.min(1,g.h[i]+dt/.3);
+     if(g.pop[i]===null&&g.t-g.lp[i]>.7&&g.sz[i]>0){g.sz[i]=Math.max(0,g.sz[i]-dt*.05);g.cmb[i]=0}
+     if(ISHUM(i))continue;const P=CPU(i);g.next[i]-=dt;
+     if(g.next[i]<=0){push(i);g.next[i]=P==='careful'?rand(.3,.38):P==='greedy'?(Math.random()<.5?rand(.16,.22):rand(.29,.34)):rand(.22,.5)}}
    const popped=g.pop.filter(p=>p!==null).length;
-   if(popped>=3||g.t>=g.dur){if(!g.endT)g.endT=g.t;if(g.t-g.endT>.8)return[0,1,2,3].sort((a,b)=>(g.pop[a]??(99-g.sz[a]))-(g.pop[b]??(99-g.sz[b])))}
+   if(popped>=3||g.t>=g.dur){if(!g.endT)g.endT=g.t;if(g.t-g.endT>1)return[0,1,2,3].sort((a,b)=>(g.pop[a]??(99-g.sz[a]))-(g.pop[b]??(99-g.sz[b])))}
    return null},
  draw(g){ctx.fillStyle='#1d2433';ctx.fillRect(0,0,VW,VH);for(let i=0;i<4;i++){const x=72+i*112;if(g.pop[i]===null)ell(x,150,20+g.sz[i]*40,24+g.sz[i]*48,PYS[i].col);else vt('パン!',x,150,22,'#fff');const b={i,x,y:290,r:20,stun:0,out:false,dashT:0,flash:0,fx:0,fy:-1};pyDrawBody(b,1)}}};
 
@@ -2716,7 +2728,8 @@ function p3Sync3(y,g,t){
   if(g.id==='balloon'){for(let i=0;i<4;i++){const c=P3.chars[i],x=(i-1.5)*6;const b={i,x:240+(x-.6)*10,y:190+15,vx:0,vy:0,fx:0,fy:1,stun:0,out:false,dashT:0,flash:0,fallT:0};
       p3SyncChar(c,b,t,{face:.5,squash:g.pump[i]*.15,cheer:g.pop[i]!==null&&g.pop[i]===Math.min(...g.pop.filter(p=>p!==null))});
       const p=P3.pumps[i];p.hd.position.y=3.3-g.pump[i]*1.1;p.rod.position.y=2.6-g.pump[i]*.55;
-      const bal=P3.bals[i];if(g.pop[i]===null){const s=.6+g.sz[i]*2.6;bal.visible=true;bal.scale.set(s,s*1.15,s);bal.position.y=5+s*1.1;bal.position.x=x+(g.sz[i]>.8?Math.sin(t*40+i)*.08:0)}
+      const bal=P3.bals[i];if(g.pop[i]===null){const s=.6+g.sz[i]*2.6,q=g.pump[i]*.09,tr=g.sz[i]>.72?(g.sz[i]-.72)*.5:0;bal.visible=true;bal.scale.set(s*(1+q),s*1.15*(1-q*.7),s*(1+q));bal.position.y=5+s*1.1;bal.position.x=x+Math.sin(t*44+i)*tr;bal.rotation.z=Math.sin(t*31+i)*tr*.4;
+        if(g.pf[i]>.99){g.pf[i]=.98;p3Burst('star',x,5+s*2,-1.5,6)}else if(g.pump[i]>.99){p3Burst('dust',x,2.2,-.6,3)}}
       else{if(bal.visible){bal.visible=false;p3Burst('conf',x,7,-1.5,24);p3Burst('star',x,7,-1.5,8)}}}}
   if(g.id==='flag'){const jd=P3.judge;jd.body.position.y=Math.abs(Math.sin(t*3))*.15;jd.rotation.y=0;jd['hand1'].position.y=g.ph==='ask'&&g.pt<.4?1.8:1;
     for(let i=0;i<4;i++){const c=P3.chars[i],x=(i-1.5)*6;const b={i,x:240+x*10,y:190+20,vx:0,vy:0,fx:0,fy:1,stun:0,out:false,dashT:0,flash:0,fallT:0};
@@ -2732,7 +2745,11 @@ function p3Overlay3(y,g){const top=Math.max(110,H*.15);
     if(g.ph==='play'){vt(g.holder===PME?'押しつけろ！':`${PYS[g.holder].name}が持ってる`,W/2,top,g.holder===PME?30:22,g.holder===PME?'#ff8a8a':'#fff')}else vt('ドカーン！',W/2,top,40,'#ffb03a')}
   if(g.id==='snow'){for(const b of g.bs)if(!b.out&&b.fallT<=0)name(b,5.2);vt(`${Math.floor(g.t)}秒`,W/2,H-40,20,'#24324a')}
   if(g.id==='balloon'){for(let i=0;i<4;i++){const x=(i-1.5)*6;const p=p3Proj(x,-0.5,2.4);vt(i===PME?'YOU':PYS[i].name,p.x,p.y,i===PME?16:13,i===PME?'#fff27a':'#fff');if(g.pop[i]!==null){const rk=g.pop.filter(q=>q!==null&&q<=g.pop[i]).length;const pp=p3Proj(x,8,-1.5);vt(`${rk}着！`,pp.x,pp.y,26,'#fff27a')}}
-    if(g.t<2)vt('連打！',W/2,top,40,'#fff27a')}
+    const u=Math.min(1.5,Math.max(.8,Math.min(W,H)/600));
+    {const bw=Math.min(W*.6,520*u),bx=W/2-bw/2,by=Math.max(64,H*.07),rh=14*u;for(let i=0;i<4;i++){const yy=by+i*(rh+8*u),v=g.pop[i]!==null?1:g.sz[i];rr(bx-3,yy-3,bw+6,rh+6,rh/2+3,'#3a2a6a');rr(bx,yy,bw,rh,rh/2,'#ece6fb');rr(bx,yy,Math.max(rh,bw*v),rh,rh/2,PYS[i].col);vt(i===PME?'YOU':PYS[i].name,bx-8*u-22*u,yy+rh/2,11*u,i===PME?'#fff27a':'#fff');if(g.pop[i]!==null)vt('パン！',bx+bw+28*u,yy+rh/2,12*u,'#fff27a')}}
+    if(g.pop[PME]===null){const p=p3Proj((PME-1.5)*6+2.2,3.2,0),mh=90*u,mw=16*u,hv=g.h[PME];rr(p.x-mw/2-3,p.y-mh/2-3,mw+6,mh+6,8,'#3a2a6a');rr(p.x-mw/2,p.y-mh/2,mw,mh,6,'#ece6fb');rr(p.x-mw/2,p.y-mh/2,mw,mh*.14,6,'#2fc58a');rr(p.x-mw/2+2,p.y+mh/2-mh*hv,mw-4,Math.max(4,mh*hv),5,hv>=.86?'#2fc58a':'#ffd23f');
+      if(g.pf[PME]>0){const k=1-g.pf[PME];popText(g.cmb[PME]>1?`グッ！×${g.cmb[PME]}`:'グッ！',p.x,p.y-mh/2-24*u-k*20*u,26*u,'#2fc58a','#ffffff')}
+      if(g.sz[PME]>.82)vt('あと少し！',W/2,H*.86,30*u,'#ff4fa3');else if(g.t<3)vt('ハンドルが上に戻ったら押す！',W/2,H*.86,24*u,'#fff27a');else if(g.t-g.lp[PME]>.7&&g.sz[PME]>0)vt('空気がもれてる！',W/2,H*.86,24*u,'#ff8a8a')}}
   if(g.id==='flag'){const p=p3Proj(0,7.5,-8);rr(p.x-150,p.y-34,300,64,32,'rgba(255,255,255,.95)');vt(g.cmd,p.x,p.y-2,Math.min(36,W/12),'#e2493b','#ffffff');
     vt(`${Math.min(g.q+1,g.N)} / ${g.N}問`,W/2,H-34,18,'#fff');
     for(let i=0;i<4;i++){const x=(i-1.5)*6,pp=p3Proj(x,-0.3,2);vt(`${i===PME?'YOU':PYS[i].name}　○${g.ok[i]}`,pp.x,pp.y,i===PME?15:13,i===PME?'#fff27a':'#fff');
@@ -4391,7 +4408,7 @@ function drawRules(y,G2){const gc=GCOL[G2.id]||'#e2493b',UF='"M PLUS Rounded 1c"
   const guest=NET.on&&NET.role==='guest';if(guest){mpBtn(VR/2,btnY,260,42,tapLbl('タップでスタート'))}else{const bw=por?150:170,gx=VR/2+bw/2+8,px=VR/2-bw/2-8,pul=1+Math.sin(y.pt*6)*.03;
     mpBtn(px,btnY,bw,42,'れんしゅう','#ffffff');ctx.save();ctx.translate(gx,btnY);ctx.scale(pul,pul);mpBtn(0,0,bw,42,'ほんばん！');ctx.restore();
     const toS=(cx,cy,w,h)=>[ox+(cx-w/2)*s,oy+(cy-h/2)*s,w*s,(h+6)*s];y.rbtn={pr:toS(px,btnY,bw,42),go:toS(gx,btnY,bw,42)}}}
-const RULEX={"sumo":{"goal":"最後まで土俵に残れ！","how":["相手に体当たりして、土俵の外へ落とそう。","はしっこに追いつめられないように動こう。"],"tip":"土俵はだんだん小さくなるぞ。"},"coin":{"goal":"コインをいちばん多く集めろ！","how":["走り回って、降ってくるコインを拾おう。","金色のコインは1枚で5枚分。"],"tip":"赤い影はトゲ玉。当たるとコインをばらまく！"},"draw":{"goal":"5回勝負で、いちばん多く勝て！","how":["画面が赤くなって「！」が出るまでじっと待つ。","「！」が出たら、だれより早く押そう。"],"tip":"早く押しすぎたらその回は負け。"},"tile":{"goal":"最後まで床の上に残れ！","how":["看板に出たマークを見よう。","同じマークの床へ急いで乗ろう。ほかの床は落ちる。"],"tip":"ライバルを押しのけてもOK。"},"bar":{"goal":"最後までバーをよけきれ！","how":["回ってくるバーをジャンプでとびこそう。","当たると場外にふっとばされる。"],"tip":"速くなったり、逆回転したり、2本になったりする。"},"bomb":{"goal":"爆弾をふまずに最後まで残れ！","how":["自分の番がきたら、ボタンを1つ選んで押す。","どれか1つが爆弾。押した人は脱落。"],"tip":"残りのボタンが減るほどドキドキ。"},"hot":{"goal":"爆発したとき、爆弾を持っていない人の勝ち！","how":["爆弾を持ったら、ほかの人にぶつかって押しつけよう。","持っていないときは、爆弾の人から逃げよう。"],"tip":"導火線が短くなったら要注意！"},"snow":{"goal":"最後まで雪玉から逃げきれ！","how":["坂の上から大きな雪玉が転がってくる。","左右に走ってよけよう。当たったら脱落。"],"tip":"雪玉はだんだん増えて、速くなるぞ。"},"balloon":{"goal":"いちばん先に風船を割れ！","how":["ボタンを連打して、ポンプを押そう。","押すほど風船がふくらんでいく。"],"tip":""},"flag":{"goal":"10問で、いちばん多く正解しろ！","how":["「赤あげて」「白さげて」の声を聞いて旗を動かそう。","「〜ないで」と言われたら、動かさない。"],"tip":"あわてて動かすとまちがえる！"},"rhythm":{"goal":"太鼓のリズムを上手にまねしよう！","how":["まず太鼓のお手本を聞こう。","次の番で、同じリズムでタップしよう。"],"tip":"1回目はお手本、2回目は練習（点なし）。"},"mochi":{"goal":"タイミングよくおもちをつこう！","how":["「ハイ！」と聞こえたら、その次の音でペッタン。","「ハイハイ」なら2回つこう。"],"tip":"自分の臼の輪がちぢんで重なった瞬間がタイミング。"},"pong":{"goal":"タイミングよく打ち返そう！","how":["「ポン」と飛んで、台で「ポン」とはねる。","手元に来る次の音で打ち返そう。"],"tip":"高い「ポ〜ン」は、いつもより1つ遅れて来る。"},"karate":{"goal":"飛んでくる物をタイミングよく割れ！","how":["「ヒュッ」と投げられたら、次の音でパンチ。","スイカの「ヒュ〜ン」は、1つ遅れて来る。"],"tip":"音がだんだん高くなる。届く瞬間をねらおう。"},"paint":{"goal":"30秒で、相手チームより広くぬれ！","how":["歩いた床が自分のチームの色にぬられる。","相手の色の上を歩けば、ぬり返せる。"],"tip":"ペンキ缶をとると、まわりを一気にぬれる！"},"daruma":{"goal":"いちばん先にゴールしろ！","how":["「だるまさんがころんだ」の間だけ、連打で前へ。","「だ！」で鬼がふり向いたら、すぐ止まろう。"],"tip":"動いているのを見られたら、スタートへもどされる。"},"handcar":{"goal":"相手チームより先に2周しろ！","how":["チームの2人で連打して、トロッコをこごう。","カーブの前は手を止めて、スピードを落とそう。"],"tip":"速いままカーブに入ると脱線して止まる！"},"bobsled":{"goal":"相手チームより先にゴールしろ！","how":["2人でソリを左右にかたむけて曲がろう。","2人の向きが合うほどよく曲がる。"],"tip":"かべにぶつかるとスピードが落ちる。"},"pizza":{"goal":"自分たちのピザを先に食べきれ！","how":["チームの2人で連打して、ピザを食べよう。","自分たちの側の半分を食べきったら勝ち。"],"tip":"サラミがのった1切れはかたくて時間がかかる。"},"look":{"goal":"カメラ役は全員を写せ！ 逃げる側は残れ！","how":["音楽が止まるまでに、上下左右のどれかを選ぼう。","カメラ役と同じ向きを選んだ人は写されてアウト。"],"tip":"5回で1人でも残れば、逃げる側の勝ち。"},"pk":{"goal":"キッカーは4点、キーパーは3本止めろ！","how":["キッカーは左・まん中・右のどこにけるか選ぶ。","キーパーも同じように、守る場所を選ぶ。"],"tip":"同じ場所ならセーブ、ちがえばゴール！"},"spot":{"goal":"ライト側はてらせ！ 泳ぐ1人は逃げきれ！","how":["ライト係の3人は、ライトを動かして泳ぐ人をてらそう。","ライトが2つ以上重なるとゲージがたまる。"],"tip":"20秒逃げきれば、泳ぐ1人の勝ち。"},"mush":{"goal":"最後までキノコの上に残れ！","how":["旗の色を見て、同じ色のキノコへ急ごう。","ほかの色のキノコは水にしずむ。"],"tip":"乗るまでの時間がどんどん短くなる。"},"grab":{"goal":"30秒で、コインをいちばん多く持て！","how":["相手の後ろに回りこんで、つかもう。","背中のコインぶくろから、コインをうばえる。"],"tip":"自分の背中を見せないように！"},"tank":{"goal":"最後までタンクで生き残れ！","how":["相手をねらって、こうらを撃とう。","ブロックのかげにかくれて、弾をよけよう。"],"tip":"3回当てられたら脱落。"},"book":{"goal":"最後まで本にはさまれずに残れ！","how":["ページが閉じてくる前に、光っている穴へ走ろう。","穴の中にいれば助かる。"],"tip":"穴はせまい。押し出されないように！"},"bash":{"goal":"スーツはコインを守れ！ ハンマーは減らせ！","how":["スーツの1人は、コインを守って逃げ回ろう。","ハンマーの3人は、たたいて落ちたコインを拾おう。"],"tip":"20秒後に30枚以上残っていればスーツの勝ち。"},"hex":{"goal":"最後まで床から落ちずに残れ！","how":["乗った床は、しばらくすると抜け落ちる。","止まらずに、残っている床を渡り歩こう。"],"tip":"ライバルを押して落としてもOK。"},"stop10":{"goal":"10.00秒ぴったりで止めろ！","how":["スタートしたら、心の中で10秒数えよう。","10秒たったと思ったら、ボタンを押す。"],"tip":"3秒たつとタイマーが消える！"},"count":{"goal":"柴犬の数をぴったり当てろ！","how":["走ってくる動物の中から、柴犬を見つけよう。","柴犬が通るたびに、ボタンを1回押す。"],"tip":"そっくりなキツネは数えない！"}};
+const RULEX={"sumo":{"goal":"最後まで土俵に残れ！","how":["相手に体当たりして、土俵の外へ落とそう。","はしっこに追いつめられないように動こう。"],"tip":"土俵はだんだん小さくなるぞ。"},"coin":{"goal":"コインをいちばん多く集めろ！","how":["走り回って、降ってくるコインを拾おう。","金色のコインは1枚で5枚分。"],"tip":"赤い影はトゲ玉。当たるとコインをばらまく！"},"draw":{"goal":"5回勝負で、いちばん多く勝て！","how":["画面が赤くなって「！」が出るまでじっと待つ。","「！」が出たら、だれより早く押そう。"],"tip":"早く押しすぎたらその回は負け。"},"tile":{"goal":"最後まで床の上に残れ！","how":["看板に出たマークを見よう。","同じマークの床へ急いで乗ろう。ほかの床は落ちる。"],"tip":"ライバルを押しのけてもOK。"},"bar":{"goal":"最後までバーをよけきれ！","how":["回ってくるバーをジャンプでとびこそう。","当たると場外にふっとばされる。"],"tip":"速くなったり、逆回転したり、2本になったりする。"},"bomb":{"goal":"爆弾をふまずに最後まで残れ！","how":["自分の番がきたら、ボタンを1つ選んで押す。どれか1つが爆弾。","1人1回だけ「パス」で次の人に押しつけられる。"],"tip":"パスは残り2〜3個のピンチまでとっておこう。"},"hot":{"goal":"爆発したとき、爆弾を持っていない人の勝ち！","how":["爆弾を持ったら、ほかの人にぶつかって押しつけよう。","持っていないときは、爆弾の人から逃げよう。"],"tip":"導火線が短くなったら要注意！"},"snow":{"goal":"最後まで雪玉から逃げきれ！","how":["坂の上から大きな雪玉が転がってくる。","左右に走ってよけよう。当たったら脱落。"],"tip":"雪玉はだんだん増えて、速くなるぞ。"},"balloon":{"goal":"いちばん先に風船を割れ！","how":["ハンドルが上まで戻った瞬間に押すと「グッ！」で一気にふくらむ。","連打しすぎるとハンドルが戻らず、空気が入らない。"],"tip":"グッ！を続けるとどんどん大きく入る。手を止めると空気がもれる。"},"flag":{"goal":"10問で、いちばん多く正解しろ！","how":["「赤あげて」「白さげて」の声を聞いて旗を動かそう。","「〜ないで」と言われたら、動かさない。"],"tip":"あわてて動かすとまちがえる！"},"rhythm":{"goal":"太鼓のリズムを上手にまねしよう！","how":["まず太鼓のお手本を聞こう。","次の番で、同じリズムでタップしよう。"],"tip":"1回目はお手本、2回目は練習（点なし）。"},"mochi":{"goal":"タイミングよくおもちをつこう！","how":["「ハイ！」と聞こえたら、その次の音でペッタン。","「ハイハイ」なら2回つこう。"],"tip":"自分の臼の輪がちぢんで重なった瞬間がタイミング。"},"pong":{"goal":"タイミングよく打ち返そう！","how":["「ポン」と飛んで、台で「ポン」とはねる。","手元に来る次の音で打ち返そう。"],"tip":"高い「ポ〜ン」は、いつもより1つ遅れて来る。"},"karate":{"goal":"飛んでくる物をタイミングよく割れ！","how":["「ヒュッ」と投げられたら、次の音でパンチ。","スイカの「ヒュ〜ン」は、1つ遅れて来る。"],"tip":"音がだんだん高くなる。届く瞬間をねらおう。"},"paint":{"goal":"30秒で、相手チームより広くぬれ！","how":["歩いた床が自分のチームの色にぬられる。","相手の色の上を歩けば、ぬり返せる。"],"tip":"ペンキ缶をとると、まわりを一気にぬれる！"},"daruma":{"goal":"いちばん先にゴールしろ！","how":["「だるまさんがころんだ」の間だけ、連打で前へ。","「だ！」で鬼がふり向いたら、すぐ止まろう。"],"tip":"動いているのを見られたら、スタートへもどされる。"},"handcar":{"goal":"相手チームより先に2周しろ！","how":["チームの2人で連打して、トロッコをこごう。","カーブの前は手を止めて、スピードを落とそう。"],"tip":"速いままカーブに入ると脱線して止まる！"},"bobsled":{"goal":"相手チームより先にゴールしろ！","how":["2人でソリを左右にかたむけて曲がろう。","2人の向きが合うほどよく曲がる。"],"tip":"かべにぶつかるとスピードが落ちる。"},"pizza":{"goal":"自分たちのピザを先に食べきれ！","how":["チームの2人で連打して、ピザを食べよう。","自分たちの側の半分を食べきったら勝ち。"],"tip":"サラミがのった1切れはかたくて時間がかかる。"},"look":{"goal":"カメラ役は全員を写せ！ 逃げる側は残れ！","how":["音楽が止まるまでに、上下左右のどれかを選ぼう。","カメラ役と同じ向きを選んだ人は写されてアウト。"],"tip":"5回で1人でも残れば、逃げる側の勝ち。"},"pk":{"goal":"キッカーは4点、キーパーは3本止めろ！","how":["キッカーは左・まん中・右のどこにけるか選ぶ。","キーパーも同じように、守る場所を選ぶ。"],"tip":"同じ場所ならセーブ、ちがえばゴール！"},"spot":{"goal":"ライト側はてらせ！ 泳ぐ1人は逃げきれ！","how":["ライト係の3人は、ライトを動かして泳ぐ人をてらそう。","ライトが2つ以上重なるとゲージがたまる。"],"tip":"20秒逃げきれば、泳ぐ1人の勝ち。"},"mush":{"goal":"最後までキノコの上に残れ！","how":["旗の色を見て、同じ色のキノコへ急ごう。","ほかの色のキノコは水にしずむ。"],"tip":"乗るまでの時間がどんどん短くなる。"},"grab":{"goal":"30秒で、コインをいちばん多く持て！","how":["相手の後ろに回りこんで、つかもう。","背中のコインぶくろから、コインをうばえる。"],"tip":"自分の背中を見せないように！"},"tank":{"goal":"最後までタンクで生き残れ！","how":["相手をねらって、こうらを撃とう。","ブロックのかげにかくれて、弾をよけよう。"],"tip":"3回当てられたら脱落。"},"book":{"goal":"最後まで本にはさまれずに残れ！","how":["ページが閉じてくる前に、光っている穴へ走ろう。","穴の中にいれば助かる。"],"tip":"穴はせまい。押し出されないように！"},"bash":{"goal":"スーツはコインを守れ！ ハンマーは減らせ！","how":["スーツの1人は、コインを守って逃げ回ろう。","ハンマーの3人は、たたいて落ちたコインを拾おう。"],"tip":"20秒後に30枚以上残っていればスーツの勝ち。"},"hex":{"goal":"最後まで床から落ちずに残れ！","how":["乗った床は、しばらくすると抜け落ちる。","止まらずに、残っている床を渡り歩こう。"],"tip":"ライバルを押して落としてもOK。"},"stop10":{"goal":"10.00秒ぴったりで止めろ！","how":["スタートしたら、心の中で10秒数えよう。","10秒たったと思ったら、ボタンを押す。"],"tip":"3秒たつとタイマーが消える！"},"count":{"goal":"柴犬の数をぴったり当てろ！","how":["走ってくる動物の中から、柴犬を見つけよう。","柴犬が通るたびに、ボタンを1回押す。"],"tip":"そっくりなキツネは数えない！"}};
 let PTR={x:0,y:0,t:0};addEventListener('pointerdown',e=>{PTR={x:e.clientX,y:e.clientY,t:performance.now()}},true);
 function prHit(r){return r&&performance.now()-PTR.t<400&&PTR.x>=r[0]&&PTR.x<=r[0]+r[2]&&PTR.y>=r[1]&&PTR.y<=r[1]+r[3]}
 function prEnd(y){y.practice=false;y.ph='rules';y.pt=0;y.g=null;y.preview=null;beep(440,.08)}
